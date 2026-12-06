@@ -1,0 +1,163 @@
+@if (product(); as p) {
+  <!-- Breadcrumbs -->
+  <nav class="breadcrumbs">
+    <div class="container">
+      <ul>
+        <li><a routerLink="/home">Início</a></li>
+        <li><a routerLink="/list-products">Produtos</a></li>
+        <li class="active">{{ p.title }}</li>
+      </ul>
+    </div>
+  </nav>
+
+  <section class="product-details">
+    <div class="container">
+      <div class="row">
+        <div class="col-sm-12 padding-right">
+          <div class="product-details">
+            <!-- Imagem -->
+            <div class="col-sm-5">
+              <div class="view-product">
+                <img [src]="p.img" [alt]="p.title" width="460" height="420" />
+                @if (p.state) {
+                  <span class="state-tag" [class]="p.state">{{ p.state === 'new' ? 'Novo' : 'Promoção' }}</span>
+                }
+              </div>
+            </div>
+
+            <!-- Informações -->
+            <div class="col-sm-7">
+              <div class="product-information">
+                <h2>{{ p.title }}</h2>
+                <div class="price-row">
+                  @if (listPrice(); as lp) {
+                    <span class="price-old">{{ lp }}</span>
+                    @if (discountPct(); as pct) {
+                      <span class="discount-badge">−{{ pct }}%</span>
+                    }
+                  }
+                  <span class="price">{{ formattedPrice() }}</span>
+                  @if (soldOut()) {
+                    <span class="sold-out-inline">Esgotado</span>
+                  } @else {
+                    <button type="button" class="btn btn-fefault cart" (click)="addToCart()">
+                      <app-icon name="shopping-cart" [size]="14" />
+                      @if (inCart()) { No carrinho } @else { Adicionar ao Carrinho }
+                    </button>
+                  }
+                  <button type="button" class="btn btn-outline favorite" (click)="toggleFavorite()" [attr.aria-pressed]="isFavorite()">
+                    <app-icon name="heart" [size]="14" [filled]="isFavorite()" />
+                    @if (isFavorite()) { Remover dos Favoritos } @else { Favoritar }
+                  </button>
+                  <button type="button" class="btn btn-primary checkout" (click)="goToCart()" [disabled]="soldOut()">
+                    Ir para o caixa
+                  </button>
+                </div>
+                <p>
+                  <b>Disponibilidade:</b>
+                  @if (soldOut()) {
+                    Esgotado
+                  } @else {
+                    No Estoque ({{ stock() }} unidade{{ stock() === 1 ? '' : 's' }})
+                  }
+                </p>
+                <p><b>Condição:</b> {{ p.state === 'new' ? 'Novo' : p.state === 'sale' ? 'Promoção' : 'Normal' }}</p>
+                <p><b>Marca:</b> {{ brandLabel(p.brand) }}</p>
+                <p><b>Categoria:</b> {{ categoryName() }}</p>
+
+                <div class="description">
+                  <h3>Descrição</h3>
+                  <p>{{ p.description }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Aba de comentários -->
+          <div class="category-tab">
+            <div class="col-sm-12">
+              <ul class="nav nav-tabs">
+                <li class="active"><a>Comentários ({{ comments().length }})</a></li>
+              </ul>
+            </div>
+            <div class="tab-content">
+              <div class="tab-pane active in" id="reviews">
+                @if (isAuthenticated()) {
+                  <div class="comment-form">
+                    <ul class="comment-meta">
+                      <li><app-icon name="user" [size]="13" /> {{ userName() }}</li>
+                      <li><app-icon name="clock" [size]="13" /> {{ now() }}</li>
+                    </ul>
+                    <p><b>Escreva seu comentário</b></p>
+                    <textarea
+                      name="comment"
+                      [ngModel]="comment()"
+                      (ngModelChange)="comment.set($event)"
+                      placeholder="Compartilhe sua opinião sobre este produto..."
+                      aria-label="Escreva seu comentário"
+                    ></textarea>
+                    <button type="button" class="btn btn-default pull-right" (click)="postComment()">
+                      Publicar
+                    </button>
+                    <p class="comment-disclaimer">
+                      <app-icon name="info" [size]="12" />
+                      Demonstração: os comentários ficam salvos apenas neste
+                      navegador (não há servidor de reviews).
+                    </p>
+                  </div>
+
+                  @if (comments().length > 0) {
+                    <div class="comments-list">
+                      @for (c of comments(); track c.id) {
+                        <div class="comment-item">
+                          <ul class="comment-meta">
+                            <li><app-icon name="user" [size]="13" /> {{ c.user }}</li>
+                            <li><app-icon name="calendar" [size]="13" /> {{ formatDate(c.createdAt) }}</li>
+                          </ul>
+                          <p>{{ c.text }}</p>
+                        </div>
+                      }
+                    </div>
+                  }
+                } @else {
+                  <div class="login-required">
+                    <h3 class="text-center">
+                      Faça <a routerLink="/login">login</a> para poder comentar
+                    </h3>
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+
+          <!-- Produtos relacionados (por categoria real; marca só complementa) -->
+          @if (related().length > 0) {
+            <div class="related">
+              <h2 class="title text-center">Produtos Relacionados</h2>
+              <div class="related-grid">
+                @for (r of related(); track r.id) {
+                  <div class="related-cell">
+                    <a [routerLink]="['/product-details', r.id]" class="related-card">
+                      <img [src]="r.img" [alt]="r.title" loading="lazy" width="260" height="200" />
+                      <h4>{{ r.title }}</h4>
+                      <span class="price">{{ formatPrice(r.priceInCents) }}</span>
+                    </a>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+} @else {
+  <div class="container not-found">
+    <div class="box">
+      <img src="images/404.png" alt="Produto não encontrado" />
+      <h2>Produto não encontrado</h2>
+      <p>O produto que você procura não está mais disponível.</p>
+      <a routerLink="/home" class="btn btn-primary">Voltar para a home</a>
+    </div>
+  </div>
+}

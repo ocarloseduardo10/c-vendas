@@ -1,0 +1,169 @@
+<section id="account">
+  <div class="container">
+    <nav class="breadcrumbs">
+      <ul>
+        <li><a routerLink="/home">Início</a></li>
+        <li class="active">Minha Conta</li>
+      </ul>
+    </nav>
+
+    <div class="welcome-banner">
+      <div class="welcome-text">
+        <h1>{{ greeting() }}, {{ userName() }}!</h1>
+        <p>Seja bem-vindo à sua conta C-Vendas. Acompanhe seus pedidos, favoritos e aproveite as melhores ofertas.</p>
+      </div>
+      <div class="welcome-actions">
+        <button class="btn btn-outline" (click)="logout()">
+          <app-icon name="log-out" [size]="14" /> Sair
+        </button>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon cart"><app-icon name="shopping-cart" [size]="22" /></div>
+        <div class="stat-body">
+          <span class="stat-value">{{ cartCount() }}</span>
+          <span class="stat-label">Itens no carrinho</span>
+        </div>
+        <a routerLink="/cart" class="stat-link">Ver carrinho →</a>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon fav"><app-icon name="star" [size]="22" /></div>
+        <div class="stat-body">
+          <span class="stat-value">{{ favoriteCount() }}</span>
+          <span class="stat-label">Favoritos</span>
+        </div>
+        <a routerLink="/favorites" class="stat-link">Ver favoritos →</a>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon money"><app-icon name="credit-card" [size]="22" /></div>
+        <div class="stat-body">
+          <span class="stat-value">{{ cartTotal() }}</span>
+          <span class="stat-label">Total no carrinho</span>
+        </div>
+        <a routerLink="/payment" class="stat-link">Finalizar compra →</a>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon user"><app-icon name="package" [size]="22" /></div>
+        <div class="stat-body">
+          <span class="stat-value">{{ orderCount() }}</span>
+          <span class="stat-label">Pedidos de demonstração</span>
+        </div>
+        <a routerLink="/home" class="stat-link">Continuar comprando →</a>
+      </div>
+    </div>
+
+    <!-- Gráfico ECharts: distribuição do gasto por método de pagamento -->
+    @if (orders().length > 0) {
+      <div class="mt-8 rounded-2xl border border-[var(--color-border)] bg-white p-6 shadow-[var(--shadow-card)]">
+        <div class="mb-4 flex items-center justify-between gap-4">
+          <div>
+            <h2 class="font-[var(--font-display)] text-xl text-[var(--color-ink)]">
+              Gasto por método de pagamento
+            </h2>
+            <p class="mt-1 text-sm text-[var(--color-ink-muted)]">
+              Total acumulado: <strong class="text-brand-ink">{{ totalSpent() }}</strong>
+            </p>
+          </div>
+          <span class="grid h-10 w-10 place-items-center rounded-xl bg-[var(--color-brand-soft)] text-brand-ink">
+            <app-icon name="credit-card" [size]="20" />
+          </span>
+        </div>
+        <div echarts [options]="paymentChartOptions()" class="h-[320px] w-full" role="img"
+             aria-label="Gráfico de pizza do gasto por método de pagamento"></div>
+      </div>
+    }
+
+    <!-- Histórico de pedidos (persistido localmente) -->
+    <div class="orders-section">
+      <h2 class="section-title">Meus Pedidos (simulação)</h2>
+      @if (orders().length > 0) {
+        <div class="orders-list">
+          @for (order of orders(); track order.number) {
+            <article class="order-card">
+              <header class="order-header">
+                <span class="order-number">
+                  <app-icon name="package" [size]="14" /> {{ order.number }}
+                </span>
+                <span class="order-date">{{ orderDate(order.createdAt) }}</span>
+              </header>
+              <ul class="order-items">
+                @for (item of order.items; track item.id) {
+                  <li>
+                    <img [src]="item.img" [alt]="item.title" width="36" height="36" loading="lazy" />
+                    <span class="oi-title">{{ item.title }}</span>
+                    <span class="oi-qty">× {{ item.quantity }}</span>
+                    <span class="oi-price">{{ orderTotal(item.priceInCents * item.quantity) }}</span>
+                  </li>
+                }
+              </ul>
+              <footer class="order-footer">
+                <span class="order-method">{{ paymentLabel(order.paymentMethod) }}</span>
+                <span class="order-total">Total: <strong>{{ orderTotal(order.totalCents) }}</strong></span>
+                <a [routerLink]="['/rastreamento', order.number]" class="order-track">
+                  <app-icon name="truck" [size]="13" /> Rastrear entrega
+                </a>
+              </footer>
+            </article>
+          }
+        </div>
+        <p class="orders-disclaimer">
+          <app-icon name="info" [size]="12" />
+          Demonstração: os pedidos ficam salvos apenas neste navegador e não
+          representam transações reais.
+        </p>
+      } @else {
+        <div class="orders-empty">
+          <p>Você ainda não tem pedidos. Conclua uma simulação de compra no <a routerLink="/payment">caixa</a>.</p>
+        </div>
+      }
+    </div>
+
+    <div class="account-content">
+      <h2 class="section-title">Atalhos Rápidos</h2>
+      <div class="shortcuts">
+        <a routerLink="/home" class="shortcut">
+          <app-icon name="house" [size]="18" />
+          <span class="sc-label">Início</span>
+        </a>
+        <a routerLink="/list-products" class="shortcut">
+          <app-icon name="package" [size]="18" />
+          <span class="sc-label">Produtos</span>
+        </a>
+        <a routerLink="/cart" class="shortcut">
+          <app-icon name="shopping-cart" [size]="18" />
+          <span class="sc-label">Carrinho</span>
+        </a>
+        <a routerLink="/favorites" class="shortcut">
+          <app-icon name="star" [size]="18" />
+          <span class="sc-label">Favoritos</span>
+        </a>
+        <a routerLink="/payment" class="shortcut">
+          <app-icon name="credit-card" [size]="18" />
+          <span class="sc-label">Pagamento</span>
+        </a>
+        <a routerLink="/rastreamento" class="shortcut">
+          <app-icon name="truck" [size]="18" />
+          <span class="sc-label">Rastrear Pedido</span>
+        </a>
+        <a routerLink="/contatos" class="shortcut">
+          <app-icon name="mail" [size]="18" />
+          <span class="sc-label">Contato</span>
+        </a>
+      </div>
+
+      <div class="notice">
+        <h3>Conta criada com sucesso</h3>
+        <p>
+          Olá <strong>{{ userName() }}</strong>, sua conta C-Vendas está ativa. Use o menu acima
+          para navegar pela loja e adicionar produtos aos favoritos. Suas informações
+          de login são salvas localmente para manter você conectado entre sessões.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>

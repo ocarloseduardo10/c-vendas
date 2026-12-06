@@ -1,0 +1,270 @@
+<!-- ============= HERO CAROUSEL (modernizado, Tailwind) ============= -->
+<section class="bg-gradient-to-b from-cream to-cream-soft" aria-label="Destaques">
+  <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12">
+    <div class="relative">
+      <!-- Botão de pausa da rotação automática (WCAG 2.2.2) -->
+      <button
+        type="button"
+        class="absolute right-3 top-3 z-20 grid h-9 w-9 place-items-center rounded-full bg-white/15 text-white ring-1 ring-white/25 backdrop-blur transition hover:bg-white/25"
+        (click)="toggleAutoplay()"
+        [attr.aria-pressed]="autoplayPaused()"
+        [attr.aria-label]="autoplayPaused() ? 'Retomar rotação automática dos destaques' : 'Pausar rotação automática dos destaques'"
+        [title]="autoplayPaused() ? 'Retomar rotação automática' : 'Pausar rotação automática'"
+      >
+        <app-icon [name]="autoplayPaused() ? 'play' : 'pause'" [size]="14" />
+      </button>
+
+      <!-- Card do slide ativo -->
+      <div class="hero-gradient relative overflow-hidden rounded-3xl shadow-[var(--shadow-card-lg)]">
+        <!-- blobs decorativos -->
+        <div class="pointer-events-none absolute inset-0 opacity-25" aria-hidden="true">
+          <span class="absolute -left-10 -top-10 h-40 w-40 rounded-full bg-white/30 blur-2xl"></span>
+          <span class="absolute bottom-0 right-0 h-56 w-56 rounded-full bg-[var(--color-brand-soft)]/40 blur-3xl"></span>
+        </div>
+
+        <div class="relative grid items-center gap-6 p-6 sm:p-10 md:grid-cols-2 md:p-14">
+          <!-- Texto -->
+          <div class="text-white">
+            <span class="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-medium ring-1 ring-white/25 backdrop-blur">
+              <app-icon name="star" [size]="12" /> {{ slides[currentSlide()].subtitle }}
+            </span>
+            <h1 class="mt-4 font-[var(--font-display)] text-4xl leading-tight sm:text-5xl">
+              <span class="text-white">C</span>-Vendas
+            </h1>
+            <p class="mt-3 max-w-md text-white/90">{{ slides[currentSlide()].text }}</p>
+            <div class="mt-6 flex flex-wrap gap-3">
+              <a routerLink="/list-products"
+                 class="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-brand-dark shadow-sm transition hover:bg-[var(--color-brand-soft)]">
+                <app-icon name="shopping-cart" [size]="15" /> Comprar agora
+              </a>
+              <a routerLink="/blog"
+                 class="inline-flex items-center gap-2 rounded-full border border-white/40 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-white/10">
+                Ver tendências <app-icon name="chevron-right" [size]="14" />
+              </a>
+            </div>
+          </div>
+
+          <!-- Imagem -->
+          <div class="relative hidden md:block">
+            <img
+              [src]="slides[currentSlide()].img"
+              [alt]="slides[currentSlide()].subtitle"
+              width="360"
+              height="280"
+              class="mx-auto rounded-2xl object-cover shadow-[var(--shadow-card-lg)] ring-4 ring-white/20"
+              [loading]="currentSlide() === 0 ? 'eager' : 'lazy'"
+              [attr.fetchpriority]="currentSlide() === 0 ? 'high' : 'auto'"
+            />
+          </div>
+        </div>
+
+        <!-- Setas -->
+        <button type="button"
+          class="absolute left-3 top-1/2 z-20 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/15 text-white ring-1 ring-white/25 backdrop-blur transition hover:bg-white/25"
+          (click)="prevSlide()" aria-label="Slide anterior">
+          <app-icon name="chevron-left" [size]="20" />
+        </button>
+        <button type="button"
+          class="absolute right-3 top-1/2 z-20 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/15 text-white ring-1 ring-white/25 backdrop-blur transition hover:bg-white/25"
+          (click)="nextSlide()" aria-label="Próximo slide">
+          <app-icon name="chevron-right" [size]="20" />
+        </button>
+      </div>
+
+      <!-- Indicadores -->
+      <ol class="mt-4 flex items-center justify-center gap-2">
+        @for (s of slides; track $index; let i = $index) {
+          <li>
+            <button
+              type="button"
+              class="h-2 rounded-full transition-all"
+              [class.w-8]="currentSlide() === i"
+              [class.bg-brand-dark]="currentSlide() === i"
+              [class.w-2]="currentSlide() !== i"
+              [class.bg-[var(--color-ink-muted)]]="currentSlide() !== i"
+              (click)="goToSlide(i)"
+              [attr.aria-label]="'Ir para o slide ' + (i + 1) + ' de ' + slides.length"
+              [attr.aria-current]="currentSlide() === i ? 'true' : null"
+            ></button>
+          </li>
+        }
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ============= CONTEÚDO PRINCIPAL (Tailwind, mobile-first) ============= -->
+<section class="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+  <!-- Cabeçalho da seção + gatilho do drawer no mobile -->
+  <div class="flex items-end justify-between gap-4">
+    <div>
+      <h2 appReveal class="font-[var(--font-display)] text-2xl text-[var(--color-ink)] sm:text-3xl">{{ itemsTitle() }}</h2>
+      <p class="mt-1 text-sm text-[var(--color-ink-muted)]">{{ items().length }} {{ items().length === 1 ? 'produto' : 'produtos' }}</p>
+    </div>
+    <button
+      type="button"
+      class="inline-flex items-center gap-2 rounded-full border border-[var(--color-border)] bg-white px-4 py-2 text-sm font-medium text-[var(--color-ink)] shadow-sm transition hover:border-brand-ink hover:text-brand-ink lg:hidden"
+      (click)="categoryDrawerVisible.set(true)"
+      aria-label="Abrir filtro de categorias"
+    >
+      <app-icon name="menu" [size]="16" /> Categorias
+    </button>
+  </div>
+
+  <div class="mt-6 grid gap-6 lg:grid-cols-[260px_1fr]">
+    <!-- ============ SIDEBAR (desktop) ============ -->
+    <aside class="hidden lg:block">
+      <div class="sticky top-24 space-y-6">
+        <!-- Categorias -->
+        <div class="rounded-2xl border border-[var(--color-border)] bg-white p-5 shadow-[var(--shadow-card)]">
+          <h3 class="mb-3 text-sm font-semibold uppercase tracking-wide text-[var(--color-ink-muted)]">Categoria</h3>
+          <ul class="space-y-1 text-sm">
+            <li>
+              <a [routerLink]="['/home', 'all']"
+                 class="flex items-center justify-between rounded-lg px-3 py-2 transition-colors hover:bg-[var(--color-cream)]"
+                 [class.bg-[var(--color-brand-soft)]]="!categoria() || categoria() === 'all'"
+                 [class.text-brand-ink]="!categoria() || categoria() === 'all'"
+                 [class.font-medium]="!categoria() || categoria() === 'all'">
+                <span>Todos</span>
+              </a>
+            </li>
+            @for (cat of categories(); track cat.slug) {
+              <li>
+                <a [routerLink]="['/home', cat.slug]"
+                   class="flex items-center justify-between rounded-lg px-3 py-2 transition-colors hover:bg-[var(--color-cream)]"
+                   [class.bg-[var(--color-brand-soft)]]="categoria() === cat.slug"
+                   [class.text-brand-ink]="categoria() === cat.slug"
+                   [class.font-medium]="categoria() === cat.slug">
+                  <span>{{ cat.name }}</span>
+                  <span class="text-xs text-[var(--color-ink-muted)]">{{ cat.count }}</span>
+                </a>
+              </li>
+            }
+          </ul>
+        </div>
+
+        <!-- Marcas -->
+        <div class="rounded-2xl border border-[var(--color-border)] bg-white p-5 shadow-[var(--shadow-card)]">
+          <h3 class="mb-3 text-sm font-semibold uppercase tracking-wide text-[var(--color-ink-muted)]">Marcas</h3>
+          <ul class="space-y-1 text-sm">
+            @for (b of brands(); track b.slug) {
+              <li>
+                <a [routerLink]="['/home', b.slug]"
+                   class="flex items-center justify-between rounded-lg px-3 py-2 transition-colors hover:bg-[var(--color-cream)]"
+                   [class.bg-[var(--color-brand-soft)]]="categoria() === b.slug"
+                   [class.text-brand-ink]="categoria() === b.slug"
+                   [class.font-medium]="categoria() === b.slug">
+                  <span>{{ b.label }}</span>
+                  <span class="text-xs text-[var(--color-ink-muted)]">{{ b.count }}</span>
+                </a>
+              </li>
+            }
+          </ul>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ============ CONTEÚDO ============ -->
+    <div class="min-w-0">
+      @if (items().length > 0) {
+        <!-- Grid de produtos flutuantes (mobile-first: 2 cols → 4) -->
+        <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-4">
+          @for (p of items(); track p.id; let i = $index) {
+            <!-- O primeiro card da grade está acima da dobra: imagem prioritária. -->
+            <app-product-card appReveal [delay]="(i % 4) * 80" [product]="p" [priority]="$first" />
+          }
+        </div>
+      } @else {
+        <div class="grid place-items-center rounded-2xl border border-dashed border-[var(--color-border)] bg-white/60 px-6 py-16 text-center">
+          <span class="grid h-14 w-14 place-items-center rounded-full bg-[var(--color-brand-soft)] text-brand-ink">
+            <app-icon name="package" [size]="26" />
+          </span>
+          <h3 class="mt-4 font-[var(--font-display)] text-xl text-[var(--color-ink)]">Nenhum produto no momento</h3>
+          <p class="mt-1 text-sm text-[var(--color-ink-muted)]">Confira outras categorias ou todos os produtos.</p>
+          <button class="mt-4 rounded-full bg-brand-dark px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[var(--color-btn-bg-hover)]" (click)="goAllProducts()">
+            Ver todos os produtos
+          </button>
+        </div>
+      }
+
+      <!-- ============ ITENS RECOMENDADOS (Optimus UI Carousel) ============ -->
+      <div class="mt-12" appReveal>
+        <h2 class="font-[var(--font-display)] text-2xl text-[var(--color-ink)]">Itens Recomendados</h2>
+        <p class="mt-1 text-sm text-[var(--color-ink-muted)]">Seleções especiais para você.</p>
+        @if (recommended().length > 0) {
+          <p-carousel
+            [value]="recommended()"
+            [numVisible]="3"
+            [numScroll]="3"
+            [circular]="true"
+            [responsiveOptions]="responsiveOptions"
+            styleClass="cv-recommended mt-4"
+            aria-label="Carrossel de itens recomendados">
+            <ng-template #item let-product>
+              <div class="px-2">
+                <app-product-card [product]="product" />
+              </div>
+            </ng-template>
+          </p-carousel>
+        } @else {
+          <p class="mt-4 text-sm text-[var(--color-ink-muted)]">Nenhum item recomendado no momento.</p>
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DRAWER de categorias (mobile, off-canvas) ============ -->
+<p-drawer
+  [(visible)]="categoryDrawerVisible"
+  position="left"
+  header="Categorias"
+  [modal]="true"
+  [dismissible]="true"
+  [closeOnEscape]="true"
+  styleClass="!w-80 !max-w-[85vw]"
+>
+  <div class="space-y-6 p-2">
+    <div>
+      <h3 class="mb-2 px-1 text-xs font-semibold uppercase tracking-wide text-[var(--color-ink-muted)]">Categoria</h3>
+      <ul class="space-y-1 text-sm">
+        <li>
+          <a [routerLink]="['/home', 'all']" (click)="categoryDrawerVisible.set(false)"
+             class="flex items-center justify-between rounded-lg px-3 py-2.5 hover:bg-[var(--color-cream)]"
+             [class.bg-[var(--color-brand-soft)]]="!categoria() || categoria() === 'all'"
+             [class.text-brand-ink]="!categoria() || categoria() === 'all'">
+            <span>Todos</span>
+          </a>
+        </li>
+        @for (cat of categories(); track cat.slug) {
+          <li>
+            <a [routerLink]="['/home', cat.slug]" (click)="categoryDrawerVisible.set(false)"
+               class="flex items-center justify-between rounded-lg px-3 py-2.5 hover:bg-[var(--color-cream)]"
+               [class.bg-[var(--color-brand-soft)]]="categoria() === cat.slug"
+               [class.text-brand-ink]="categoria() === cat.slug">
+              <span>{{ cat.name }}</span>
+              <span class="text-xs text-[var(--color-ink-muted)]">{{ cat.count }}</span>
+            </a>
+          </li>
+        }
+      </ul>
+    </div>
+
+    <div>
+      <h3 class="mb-2 px-1 text-xs font-semibold uppercase tracking-wide text-[var(--color-ink-muted)]">Marcas</h3>
+      <ul class="space-y-1 text-sm">
+        @for (b of brands(); track b.slug) {
+          <li>
+            <a [routerLink]="['/home', b.slug]" (click)="categoryDrawerVisible.set(false)"
+               class="flex items-center justify-between rounded-lg px-3 py-2.5 hover:bg-[var(--color-cream)]"
+               [class.bg-[var(--color-brand-soft)]]="categoria() === b.slug"
+               [class.text-brand-ink]="categoria() === b.slug">
+              <span>{{ b.label }}</span>
+              <span class="text-xs text-[var(--color-ink-muted)]">{{ b.count }}</span>
+            </a>
+          </li>
+        }
+      </ul>
+    </div>
+  </div>
+</p-drawer>

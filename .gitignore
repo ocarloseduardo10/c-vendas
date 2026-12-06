@@ -1,0 +1,147 @@
+# ============================================================================
+# C-Vendas — .gitignore raiz (monorepo)
+#
+# Regras de proteção para TODO o repositório. Os .gitignore dos subprojetos
+# (frontend/ e monorepo/backend/) continuam valendo e NÃO devem ser removidos.
+# ============================================================================
+
+# ---------------------------------------------------------------------------
+# 1) Segredos, credenciais e ambientes — NUNCA versionar
+# ---------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+*.env
+auth.json
+credentials*.json
+service-account*.json
+
+# Chaves e certificados privados
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+*.jks
+*.keystore
+id_rsa*
+id_ed25519*
+ssh_config
+
+# Tokens de pacotes / registro privado
+.npmrc.private
+.netrc
+
+# ---------------------------------------------------------------------------
+# 2) Bancos de dados locais e backups
+# ---------------------------------------------------------------------------
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3
+*.db
+*.sql
+*.sql.gz
+*.dump
+*.bak
+*.backup
+backups/
+*.tar.gz
+*.tgz
+*.zip
+
+# ---------------------------------------------------------------------------
+# 3) Dependências
+# ---------------------------------------------------------------------------
+node_modules/
+vendor/
+
+# ---------------------------------------------------------------------------
+# 4) Artefatos de build
+#
+# A SPA da loja publicada em monorepo/backend/public/shop é artefato do build
+# do frontend (nomes com hash, regeneráveis). NÃO versionar — reconstrua com:
+#   cd frontend && npm ci && npm run build -- --base-href /shop/
+#   e copie dist/c-vendas/browser/* para monorepo/backend/public/shop/
+# (instruções completas no README raiz, seção "Build da loja").
+# ---------------------------------------------------------------------------
+frontend/dist/
+frontend/tmp/
+frontend/out-tsc/
+frontend/bazel-out/
+frontend/.angular/
+monorepo/backend/public/build/
+monorepo/backend/public/hot
+monorepo/backend/public/storage
+monorepo/backend/public/css/filament/
+monorepo/backend/public/fonts/filament/
+monorepo/backend/public/js/filament/
+monorepo/backend/public/shop/
+
+# ---------------------------------------------------------------------------
+# 5) Logs, caches, sessões e arquivos de runtime
+# ---------------------------------------------------------------------------
+*.log
+logs/
+pail/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+libpeerconnection.log
+testem.log
+.phpunit.result.cache
+.phpunit.cache/
+.phpactor.json
+.php-cs-fixer.cache
+.php-cs-fixer.json
+pint.cache
+
+# ---------------------------------------------------------------------------
+# 6) Testes e cobertura
+# ---------------------------------------------------------------------------
+coverage/
+*.lcov
+.nyc_output/
+playwright-report/
+playwright/.cache/
+test-results/
+blob-report/
+allure-results/
+
+# ---------------------------------------------------------------------------
+# 7) Arquivos de sistema operacional
+# ---------------------------------------------------------------------------
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+$RECYCLE.BIN/
+*.swp
+*.swo
+*~
+
+# ---------------------------------------------------------------------------
+# 8) IDEs e editores (arquivos pessoais)
+#
+# NOTA: o frontend mantém .vscode COMPARTILHADO por decisão do subprojeto
+# (extensions/launch/tasks/settings — veja frontend/.gitignore). A regra
+# abaixo é ancorada na raiz para não interferir nessa escolha.
+# ---------------------------------------------------------------------------
+/.vscode/
+.idea/
+*.iml
+.history/
+*.sublime-project
+*.sublime-workspace
+.cursor/
+.windsurf/
+.zed/
+.nova/
+.cursorrules

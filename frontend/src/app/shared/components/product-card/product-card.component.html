@@ -1,0 +1,102 @@
+<article
+  class="group relative flex flex-col overflow-hidden rounded-2xl border border-[var(--color-border)] bg-white shadow-[var(--shadow-card)] transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
+>
+  <!-- Imagem (NgOptimizedImage com fill + zoom no hover) -->
+  <a
+    [routerLink]="['/product-details', product().id]"
+    class="relative block aspect-[4/5] overflow-hidden bg-cream-soft"
+    [attr.aria-label]="'Ver detalhes de ' + product().title"
+  >
+    <img
+      [ngSrc]="img()"
+      fill
+      [alt]="product().title"
+      sizes="(max-width: 767px) 50vw, (max-width: 991px) 33vw, 25vw"
+      [priority]="priority()"
+      class="object-cover transition-transform duration-500 ease-out group-hover:scale-110"
+    />
+
+    @if (tag(); as t) {
+      <p-tag
+        [value]="t.label"
+        [severity]="t.severity"
+        styleClass="!absolute left-3 top-3 shadow-sm"
+      />
+    }
+
+    @if (discountPct(); as pct) {
+      <span class="absolute right-3 top-3 rounded-full bg-[var(--color-ink)] px-2.5 py-1 text-[11px] font-bold text-white shadow-sm">
+        −{{ pct }}%
+      </span>
+    }
+
+    @if (lowStock()) {
+      <span class="absolute bottom-3 left-3 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-[var(--color-ink)] shadow-sm backdrop-blur">
+        Últimas {{ stock() }} un.
+      </span>
+    }
+
+    @if (soldOut()) {
+      <span class="absolute inset-0 grid place-items-center bg-white/60 backdrop-blur-sm">
+        <span class="rounded-full bg-[var(--color-ink)] px-4 py-1.5 text-xs font-semibold text-white">
+          Esgotado
+        </span>
+      </span>
+    }
+  </a>
+
+  <!-- Corpo -->
+  <div class="flex flex-1 flex-col gap-2 p-4">
+    <h3 class="line-clamp-2 min-h-[2.5rem] text-sm font-medium leading-snug text-[var(--color-ink)]">
+      <a [routerLink]="['/product-details', product().id]" class="transition-colors hover:text-brand-ink">
+        {{ product().title }}
+      </a>
+    </h3>
+
+    <div class="flex flex-wrap items-baseline gap-2">
+      @if (listPrice(); as lp) {
+        <span class="text-sm text-[var(--color-ink-muted)] line-through">{{ lp }}</span>
+      }
+      <span class="font-[var(--font-display)] text-xl text-brand-ink">{{ formattedPrice() }}</span>
+    </div>
+
+    <!-- Ações (largura total) -->
+    <div class="mt-auto flex flex-col gap-2 pt-2">
+      @if (!soldOut()) {
+        <p-button
+          (onClick)="addToCart()"
+          [label]="inCart() ? 'No carrinho' : 'Adicionar ao carrinho'"
+          [severity]="inCart() ? 'secondary' : undefined"
+          [outlined]="inCart()"
+          styleClass="w-full justify-center"
+          [attr.aria-label]="inCart() ? 'Item já está no carrinho' : 'Adicionar ao carrinho'"
+        />
+      } @else {
+        <p-button
+          label="Indisponível"
+          severity="secondary"
+          disabled
+          styleClass="w-full justify-center"
+        />
+      }
+
+      @if (isAuthenticated()) {
+        <button
+          type="button"
+          (click)="toggleFavorite()"
+          [class.text-brand-dark]="isFavorite()"
+          [attr.aria-pressed]="isFavorite()"
+          [attr.aria-label]="isFavorite() ? 'Remover dos favoritos' : 'Adicionar aos favoritos'"
+          class="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-[var(--color-border)] bg-white px-3 py-2 text-xs font-medium text-[var(--color-ink-soft)] transition-colors hover:border-brand-ink hover:text-brand-ink"
+        >
+          <app-icon
+            [name]="isFavorite() ? 'heart' : 'heart-plus'"
+            [size]="14"
+            [filled]="isFavorite()"
+          />
+          {{ isFavorite() ? 'Remover dos favoritos' : 'Adicionar aos favoritos' }}
+        </button>
+      }
+    </div>
+  </div>
+</article>

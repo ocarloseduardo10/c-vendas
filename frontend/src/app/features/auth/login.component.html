@@ -1,0 +1,106 @@
+<section id="form">
+  <div class="container">
+    <div class="login-page">
+      <!-- LOGIN -->
+      <div class="login-form">
+        <h2>Faça login na sua conta</h2>
+        <form [formGroup]="loginForm" (ngSubmit)="doLogin()" novalidate>
+          <label class="sr-only" for="login-email">E-Mail</label>
+          <input
+            id="login-email"
+            type="email"
+            placeholder="E-Mail"
+            formControlName="email"
+            name="email_login"
+            autocomplete="email"
+            [class.is-invalid]="errorMessage('login', 'email')"
+          />
+          @if (errorMessage('login', 'email'); as err) {
+            <span class="field-error" role="alert">{{ err }}</span>
+          }
+          <label class="sr-only" for="login-password">Senha</label>
+          <input
+            id="login-password"
+            type="password"
+            placeholder="Senha"
+            formControlName="password"
+            name="password_login"
+            autocomplete="current-password"
+            [class.is-invalid]="errorMessage('login', 'password')"
+          />
+          @if (errorMessage('login', 'password'); as err) {
+            <span class="field-error" role="alert">{{ err }}</span>
+          }
+          <button type="submit" class="btn btn-default" [disabled]="submitting()">
+            {{ submitting() ? 'Entrando...' : 'Login' }}
+          </button>
+        </form>
+
+        @if (loginMessage(); as msg) {
+          <div class="alert alert-{{ msg.kind }} fade-in" role="alert">{{ msg.text }}</div>
+        }
+      </div>
+
+      <!-- DIVISOR -->
+      <div class="divider">
+        <span class="or">OU</span>
+      </div>
+
+      <!-- CADASTRO (âncora do link "Cadastre-se" do header) -->
+      <div class="signup-form" id="signup">
+        <h2>Inscrição para Novo Usuário!</h2>
+        <form [formGroup]="signupForm" (ngSubmit)="doSignup()" novalidate>
+          <label class="sr-only" for="signup-email">E-Mail</label>
+          <input
+            id="signup-email"
+            type="email"
+            placeholder="E-Mail"
+            formControlName="email"
+            name="email_signup"
+            autocomplete="email"
+            [class.is-invalid]="errorMessage('signup', 'email')"
+          />
+          @if (errorMessage('signup', 'email'); as err) {
+            <span class="field-error" role="alert">{{ err }}</span>
+          }
+          <label class="sr-only" for="signup-name">Nome</label>
+          <input
+            id="signup-name"
+            type="text"
+            placeholder="Nome"
+            formControlName="name"
+            name="name_signup"
+            autocomplete="name"
+            [class.is-invalid]="errorMessage('signup', 'name')"
+          />
+          @if (errorMessage('signup', 'name'); as err) {
+            <span class="field-error" role="alert">{{ err }}</span>
+          }
+          <label class="sr-only" for="signup-password">Senha</label>
+          <input
+            id="signup-password"
+            type="password"
+            placeholder="Senha (mínimo 6 caracteres)"
+            formControlName="password"
+            name="password_signup"
+            autocomplete="new-password"
+            [class.is-invalid]="errorMessage('signup', 'password')"
+          />
+          @if (errorMessage('signup', 'password'); as err) {
+            <span class="field-error" role="alert">{{ err }}</span>
+          }
+          <button type="submit" class="btn btn-default" [disabled]="submitting()">
+            {{ submitting() ? 'Criando conta...' : 'Inscreva-se' }}
+          </button>
+        </form>
+        <p class="demo-disclaimer">
+          Demonstração: o cadastro é salvo apenas neste navegador, em texto simples
+          (não use senha real).
+        </p>
+        @if (signupMessage(); as msg) {
+          <div class="alert alert-{{ msg.kind }} fade-in" role="alert">{{ msg.text }}</div>
+        }
+      </div>
+    </div>
+  </div>
+</section>

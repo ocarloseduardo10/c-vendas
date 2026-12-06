@@ -1,0 +1,64 @@
+<div class="search_box">
+  <!--
+    Correção 3 (acessibilidade): padrão ARIA combobox completo.
+    - ↑/↓ navegam entre as sugestões (foco permanece no input);
+    - aria-activedescendant anuncia a opção ativa para leitores de tela;
+    - Enter escolhe a sugestão ativa (ou submete o termo); Escape fecha.
+  -->
+  <input
+    type="text"
+    placeholder="Procurar"
+    [value]="term()"
+    (input)="onInput($any($event.target).value)"
+    (keydown)="onKeydown($event)"
+    (blur)="onBlur()"
+    aria-label="Buscar produtos por nome, descrição, marca ou categoria"
+    role="combobox"
+    aria-autocomplete="list"
+    [attr.aria-expanded]="open()"
+    [attr.aria-controls]="open() ? 'search-suggestions-list' : null"
+    [attr.aria-activedescendant]="activeSuggestionId()"
+  />
+  @if (open() && suggestions().length > 0) {
+    <ul
+      id="search-suggestions-list"
+      class="search-suggestions fade-in"
+      role="listbox"
+      aria-label="Sugestões de produtos"
+    >
+      @for (s of suggestions(); track s.id; let i = $index) {
+        <!-- Correção 3: a opção é o próprio <li role="option"> — sem controles
+             interativos aninhados (<a>) dentro, conforme o padrão listbox do
+             WAI-ARIA. O clique escolhe a sugestão; o teclado usa Enter no input. -->
+        <li
+          role="option"
+          tabindex="-1"
+          [attr.id]="'search-option-' + s.id"
+          [attr.aria-selected]="activeIndex() === i ? 'true' : 'false'"
+          [class.active]="activeIndex() === i"
+          (click)="onPick(s.id)"
+          (keydown.enter)="onPick(s.id)"
+        >
+          <img [src]="s.img" alt="" class="thumb" loading="lazy" width="44" height="44" />
+          <span class="info">
+            <span class="title">{{ s.title }}</span>
+            <span class="price">{{ formatPrice(s.priceInCents) }}</span>
+          </span>
+        </li>
+      }
+    </ul>
+  }
+  @if (open() && term().trim() && suggestions().length === 0) {
+    <!-- Correção 3: a lista "sem resultados" também recebe o id
+         search-suggestions-list — assim o aria-controls do input aponta para
+         um elemento real mesmo quando não há sugestões. -->
+    <ul
+      id="search-suggestions-list"
+      class="search-suggestions fade-in"
+      role="listbox"
+      aria-label="Sugestões de produtos"
+    >
+      <li class="empty">Nenhum produto encontrado.</li>
+    </ul>
+  }
+</div>

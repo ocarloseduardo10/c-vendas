@@ -1,0 +1,7 @@
+:host {
+  display: block;
+}
+
+/* O card é estilizado inteiramente com utilitários Tailwind no template
+   (rounded-2xl, shadow-sm, hover:shadow-xl, zoom da imagem, etc.). O SCSS
+   fica mínimo de propósito — sem estilos legados. */

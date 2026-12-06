@@ -1,0 +1,194 @@
+<section id="payment">
+  <div class="container">
+    <nav class="breadcrumbs">
+      <ul>
+        <li><a routerLink="/home">Início</a></li>
+        <li><a routerLink="/cart">Carrinho</a></li>
+        <li class="active">Pagamento</li>
+      </ul>
+    </nav>
+
+    <h1 class="title">Finalizar Compra</h1>
+
+    <div class="demo-banner" role="status">
+      <app-icon name="info" [size]="16" />
+      <span>
+        <strong>Modo demonstração.</strong> Este checkout não processa pagamentos
+        reais, não gera boletos/PIX e não envia confirmações por e-mail. Os dados
+        do cartão são apenas validados localmente e nunca enviados para um servidor.
+      </span>
+    </div>
+
+    @if (orderNumber(); as num) {
+      <!-- Pedido confirmado (demonstração) -->
+      <div class="order-success fade-in">
+        <div class="check-icon"><app-icon name="check" [size]="28" /></div>
+        <h2>Simulação de pedido concluída</h2>
+        <p>Obrigado, <strong>{{ userName() }}</strong>! Esta é uma simulação.</p>
+        <div class="order-number">Identificador da simulação: <strong>{{ num }}</strong></div>
+        <p class="confirmation-info">
+          O pedido foi registrado apenas no seu navegador (histórico em "Minha
+          Conta") e o estoque simulado foi atualizado. Nenhum pagamento foi
+          processado. Para uma loja real, integre um gateway de pagamento com
+          tokenização e um backend de pedidos.
+        </p>
+        <button class="btn btn-primary btn-lg" (click)="backToHome()">Voltar para a home</button>
+      </div>
+    } @else {
+      <div class="payment-grid">
+        <!-- Formulário -->
+        <div class="form-col">
+          <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+            <!-- Endereço -->
+            <div class="card">
+              <h2 class="card-title">1. Endereço de Entrega</h2>
+              <div class="form-group">
+                <label for="pay-endereco">Endereço</label>
+                <input id="pay-endereco" class="form-control" formControlName="endereco" placeholder="Rua, número, complemento" autocomplete="street-address" />
+                @if (errorMessage('endereco'); as err) {
+                  <span class="field-error" role="alert">{{ err }}</span>
+                }
+              </div>
+              <div class="form-row">
+                <div class="form-group half">
+                  <label for="pay-cidade">Cidade</label>
+                  <input id="pay-cidade" class="form-control" formControlName="cidade" placeholder="Cidade" autocomplete="address-level2" />
+                  @if (errorMessage('cidade'); as err) {
+                    <span class="field-error" role="alert">{{ err }}</span>
+                  }
+                </div>
+                <div class="form-group half">
+                  <label for="pay-cep">CEP</label>
+                  <input id="pay-cep" class="form-control" formControlName="cep" placeholder="00000-000" maxlength="9" autocomplete="postal-code" inputmode="numeric" />
+                  @if (errorMessage('cep'); as err) {
+                    <span class="field-error" role="alert">{{ err }}</span>
+                  }
+                </div>
+              </div>
+            </div>
+
+            <!-- Pagamento -->
+            <div class="card">
+              <h2 class="card-title">2. Forma de Pagamento</h2>
+              <div class="payment-methods">
+                <label class="method" [class.active]="paymentMethod() === 'cartao'">
+                  <input type="radio" name="pm" (change)="setPaymentMethod('cartao')" [checked]="paymentMethod() === 'cartao'" value="cartao" />
+                  <span>Cartão de Crédito</span>
+                </label>
+                <label class="method" [class.active]="paymentMethod() === 'boleto'">
+                  <input type="radio" name="pm" (change)="setPaymentMethod('boleto')" [checked]="paymentMethod() === 'boleto'" value="boleto" />
+                  <span>Boleto Bancário</span>
+                </label>
+                <label class="method" [class.active]="paymentMethod() === 'pix'">
+                  <input type="radio" name="pm" (change)="setPaymentMethod('pix')" [checked]="paymentMethod() === 'pix'" value="pix" />
+                  <span>PIX (5% de desconto)</span>
+                </label>
+              </div>
+
+              @if (paymentMethod() === 'cartao') {
+                <div class="card-form">
+                  <div class="form-group">
+                    <label for="pay-card-number">Número do cartão</label>
+                    <input id="pay-card-number" class="form-control" formControlName="cardNumber" placeholder="0000 0000 0000 0000" maxlength="19" inputmode="numeric" autocomplete="cc-number" />
+                    @if (errorMessage('cardNumber'); as err) {
+                      <span class="field-error" role="alert">{{ err }}</span>
+                    }
+                  </div>
+                  <div class="form-group">
+                    <label for="pay-card-name">Nome impresso</label>
+                    <input id="pay-card-name" class="form-control" formControlName="cardName" placeholder="Como está no cartão" autocomplete="cc-name" />
+                    @if (errorMessage('cardName'); as err) {
+                      <span class="field-error" role="alert">{{ err }}</span>
+                    }
+                  </div>
+                  <div class="form-row">
+                    <div class="form-group half">
+                      <label for="pay-card-expiry">Validade</label>
+                      <input id="pay-card-expiry" class="form-control" formControlName="cardExpiry" placeholder="MM/AA" maxlength="5" autocomplete="cc-exp" />
+                      @if (errorMessage('cardExpiry'); as err) {
+                        <span class="field-error" role="alert">{{ err }}</span>
+                      }
+                    </div>
+                    <div class="form-group half">
+                      <label for="pay-card-cvv">CVV</label>
+                      <input id="pay-card-cvv" class="form-control" type="password" formControlName="cardCvv" placeholder="000" maxlength="4" autocomplete="cc-csc" inputmode="numeric" />
+                      @if (errorMessage('cardCvv'); as err) {
+                        <span class="field-error" role="alert">{{ err }}</span>
+                      }
+                    </div>
+                  </div>
+                  <p class="card-warning">
+                    <app-icon name="lock" [size]="13" />
+                    Demonstração: não informe dados reais de cartão. Os valores não
+                    são enviados a nenhum servidor.
+                  </p>
+                </div>
+              }
+              @if (paymentMethod() === 'boleto') {
+                <p class="method-note">Demonstração: nenhum boleto é gerado. Em uma loja real, o boleto seria emitido por um gateway de pagamento.</p>
+              }
+              @if (paymentMethod() === 'pix') {
+                <p class="method-note">Demonstração: nenhum QR Code PIX é gerado. Em uma loja real, o gateway forneceria o QR Code e o desconto de 5% seria confirmado pelo servidor.</p>
+              }
+            </div>
+          </form>
+        </div>
+
+        <!-- Resumo -->
+        <aside class="summary-col">
+          <div class="card summary">
+            <h2 class="card-title">Resumo do Pedido</h2>
+            @if (items().length > 0) {
+              <ul class="summary-items">
+                @for (it of items(); track it.id) {
+                  <li>
+                    <img [src]="it.product.img" [alt]="it.product.title" width="48" height="48" loading="lazy" />
+                    <div class="info">
+                      <span class="title">{{ it.product.title }}</span>
+                      <span class="qty">Qtd: {{ it.quantity }}</span>
+                    </div>
+                    <span class="price">{{ formatPrice(it.product.priceInCents * it.quantity) }}</span>
+                  </li>
+                }
+              </ul>
+
+              <div class="summary-total">
+                <div class="total-row">
+                  <span>Subtotal</span><span>{{ total() }}</span>
+                </div>
+                <div class="total-row">
+                  <span>Frete</span><span>Grátis</span>
+                </div>
+                @if (paymentMethod() === 'pix') {
+                  <div class="total-row discount">
+                    <span>Desconto PIX (5%)</span><span>- {{ pixDiscount() }}</span>
+                  </div>
+                }
+                <div class="total-row grand">
+                  <span>Total</span><span class="grand-value">{{ finalTotal() }}</span>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                class="btn btn-primary btn-lg btn-block"
+                (click)="submit()"
+                [disabled]="processing()"
+              >
+                @if (processing()) {
+                  Processando...
+                } @else {
+                  Simular Pedido
+                }
+              </button>
+              <p class="secure">🔒 Demonstração — nenhuma transação é realizada</p>
+            } @else {
+              <p class="empty-summary">Seu carrinho está vazio.</p>
+              <a routerLink="/home" class="btn btn-outline btn-block">Voltar para a home</a>
+            }
+          </div>
+        </aside>
+      </div>
+    }
+  </div>
+</section>

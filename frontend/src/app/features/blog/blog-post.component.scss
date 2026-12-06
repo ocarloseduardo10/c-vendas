@@ -1,0 +1,116 @@
+:host { display: block; }
+#blog-post { padding: 24px 15px 40px; }
+
+.post-full {
+  background: #fff;
+  border: 1px solid #f5f5f0;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.post-header {
+  padding: 28px 32px 0;
+}
+.post-tag {
+  display: inline-block;
+  background: #B85B00;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  margin-bottom: 12px;
+}
+.post-title {
+  font-size: 28px;
+  line-height: 1.25;
+  margin: 0 0 12px;
+}
+.post-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  color: #767371;
+  font-size: 13px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #f0f0e9;
+}
+.post-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.post-cover {
+  margin: 0;
+}
+.post-cover img {
+  width: 100%;
+  max-height: 420px;
+  object-fit: cover;
+  display: block;
+  background: #f5f5f0;
+}
+
+.post-body {
+  padding: 28px 32px;
+}
+.post-body p {
+  font-size: 15px;
+  line-height: 1.8;
+  color: #55534f;
+  margin: 0 0 18px;
+}
+
+.post-footer {
+  padding: 0 32px 28px;
+}
+
+.post-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+.post-nav-link {
+  flex: 1;
+  min-width: 220px;
+  background: #fff;
+  border: 1px solid #f5f5f0;
+  border-radius: 8px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: border-color 200ms;
+}
+.post-nav-link:hover { border-color: #B85B00; }
+.post-nav-link .label {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #A05100;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.post-nav-link .title { font-size: 13px; color: #696763; }
+.post-nav-link.next { text-align: right; align-items: flex-end; }
+
+.not-found {
+  text-align: center;
+  padding: 60px 15px;
+}
+.not-found .box h2 { margin: 0 0 8px; }
+.not-found .box p { margin: 0 0 18px; color: #696763; }
+
+@media (max-width: 600px) {
+  .post-header { padding: 20px 18px 0; }
+  .post-body { padding: 20px 18px; }
+  .post-footer { padding: 0 18px 20px; }
+  .post-title { font-size: 22px; }
+  .post-nav { flex-direction: column; }
+}

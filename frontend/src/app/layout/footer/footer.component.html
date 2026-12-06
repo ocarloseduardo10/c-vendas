@@ -1,0 +1,94 @@
+<footer id="footer">
+  <!-- Widgets -->
+  <div class="footer-widget">
+    <div class="container">
+      <div class="row">
+        <!-- Serviços -->
+        <div class="col-sm-2">
+          <div class="single-widget" appReveal>
+            <h2>Serviços</h2>
+            <ul>
+              @for (item of services; track item.path) {
+                <li><a [routerLink]="item.path">{{ item.label }}</a></li>
+              }
+            </ul>
+          </div>
+        </div>
+
+        <!-- Políticas -->
+        <div class="col-sm-2 col-sm-offset-1">
+          <div class="single-widget" appReveal>
+            <h2>Políticas</h2>
+            <ul>
+              @for (item of policies; track item.path) {
+                <li><a [routerLink]="item.path">{{ item.label }}</a></li>
+              }
+            </ul>
+          </div>
+        </div>
+
+        <!-- Sobre -->
+        <div class="col-sm-2 col-sm-offset-1">
+          <div class="single-widget" appReveal>
+            <h2>Sobre o C-Vendas</h2>
+            <ul>
+              @for (item of about; track item.path) {
+                <li><a [routerLink]="item.path">{{ item.label }}</a></li>
+              }
+            </ul>
+          </div>
+        </div>
+
+        <!-- Newsletter -->
+        <div class="col-sm-3 col-sm-offset-1">
+          <div class="single-widget" appReveal>
+            <h2>Assine nossa Newsletter</h2>
+            <form
+              class="searchform"
+              (submit)="$event.preventDefault(); subscribeNewsletter()"
+            >
+              <label class="sr-only" for="newsletter-email">E-Mail</label>
+              <input
+                #newsInput
+                id="newsletter-email"
+                type="email"
+                placeholder="Seu Endereço de E-Mail"
+                aria-label="E-Mail para a newsletter"
+                [ngModel]="newsletterEmail()"
+                (ngModelChange)="newsletterEmail.set($event)"
+                name="newsletter_email"
+                required
+                [class.is-invalid]="newsletterMessage() && !newsletterMessage()!.ok"
+              />
+              <button type="submit" class="btn btn-default" aria-label="Assinar newsletter">
+                <app-icon name="circle-arrow-right" [size]="16" />
+              </button>
+              @if (newsletterMessage(); as msg) {
+                <p class="newsletter-feedback" [class.error]="!msg.ok" role="status">
+                  {{ msg.text }}
+                </p>
+              } @else {
+                <p class="newsletter-note">É Obtenha As Atualizaçoes<br />Mais Recentes Do Nosso Site...</p>
+              }
+              <p class="newsletter-disclaimer">
+                <app-icon name="info" [size]="12" />
+                Demonstração: o cadastro é salvo apenas neste navegador.
+              </p>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Copyright -->
+  <div class="footer-bottom">
+    <div class="container">
+      <div class="row">
+        <p class="copyright">
+          Copyright &copy; {{ year }} C-Vendas Inc. All rights reserved.
+        </p>
+      </div>
+    </div>
+  </div>
+</footer>

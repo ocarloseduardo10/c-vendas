@@ -1,0 +1,52 @@
+<!-- Hero -->
+<header class="hero-gradient text-white">
+  <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
+    <nav class="mb-5 text-sm text-white/80" aria-label="Trilha de navegação">
+      <a routerLink="/home" class="transition-colors hover:text-white">Início</a>
+      <span class="mx-2" aria-hidden="true">/</span>
+      <span class="text-white">Moda do Momento</span>
+    </nav>
+    <h1 class="font-[var(--font-display)] text-3xl leading-tight sm:text-4xl">Moda do Momento</h1>
+    <p class="mt-2 max-w-2xl text-white/90">As tendências que estão bombando agora na C-Vendas.</p>
+  </div>
+</header>
+
+<section class="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
+  <!-- Banner destaque -->
+  <div appReveal class="grid overflow-hidden rounded-3xl border border-[var(--color-border)] bg-white shadow-[var(--shadow-card-lg)] sm:grid-cols-2">
+    <div class="hero-gradient flex flex-col justify-center gap-3 p-8 text-white sm:p-12">
+      <span class="inline-flex w-fit items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-medium ring-1 ring-white/25 backdrop-blur">
+        <app-icon name="star" [size]="12" /> Coleção 2026
+      </span>
+      <h2 class="font-[var(--font-display)] text-2xl leading-tight sm:text-3xl">Looks que vão transformar seu estilo</h2>
+      <p class="max-w-md text-white/90">Selecionamos as peças mais desejadas da estação, com preços que cabem no bolso e qualidade de sobra.</p>
+      <a routerLink="/list-products" class="mt-2 inline-flex w-fit items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-brand-dark shadow-sm transition hover:bg-[var(--color-brand-soft)]">
+        Ver tudo <app-icon name="circle-arrow-right" [size]="15" />
+      </a>
+    </div>
+    <div class="relative min-h-[220px]">
+      <img src="images/hero.jpg" alt="Moda do Momento — coleção 2026" class="absolute inset-0 h-full w-full object-cover" loading="eager" />
+    </div>
+  </div>
+
+  <!-- Blocos de produtos -->
+  @for (bloco of blocos(); track bloco.key) {
+    <section class="mt-12" appReveal>
+      <h2 class="mb-4 flex items-center gap-2 font-[var(--font-display)] text-2xl text-[var(--color-ink)]">
+        <span class="inline-block h-3 w-3 rounded-full" [class]="bloco.dot"></span>
+        {{ bloco.title }}
+      </h2>
+      @if (bloco.items.length > 0) {
+        <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-4">
+          @for (p of bloco.items; track p.id; let i = $index) {
+            <app-product-card appReveal [delay]="(i % 4) * 70" [product]="p" />
+          }
+        </div>
+      } @else {
+        <p class="rounded-2xl border border-dashed border-[var(--color-border)] bg-white/60 px-6 py-10 text-center text-sm text-[var(--color-ink-muted)]">
+          Nenhum item neste momento.
+        </p>
+      }
+    </section>
+  }
+</section>

@@ -1,0 +1,10 @@
+# robots.txt — C-Vendas (correção 6 — SEO).
+# Substitua o domínio em Sitemap pelo domínio real em produção.
+User-agent: *
+Allow: /
+Disallow: /cart
+Disallow: /payment
+Disallow: /account
+Disallow: /favorites
+
+Sitemap: https://www.c-vendas.exemplo/sitemap.xml

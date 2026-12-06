@@ -1,0 +1,226 @@
+:host { display: block; padding: 24px 0 50px; }
+
+.breadcrumbs {
+  background: #f0f0e9;
+  padding: 10px 14px;
+  border-radius: 4px;
+  margin-bottom: 22px;
+}
+.breadcrumbs ul { display: flex; flex-wrap: wrap; gap: 6px; }
+.breadcrumbs li { font-size: 13px; color: #696763; }
+.breadcrumbs li:not(:last-child)::after { content: '/'; margin-left: 6px; color: #767371; }
+.breadcrumbs a { color: #696763; }
+.breadcrumbs a:hover { color: #A05100; }
+.breadcrumbs .active { color: #A05100; font-weight: 500; }
+
+/* Correção 2.4: banner mantém o gradiente laranja da identidade, mas o
+   texto usa o escuro #363432 (5,73:1 sobre #fe980f) em vez de branco. */
+.welcome-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  background: linear-gradient(135deg, #fe980f, #ffbb55);
+  color: #363432;
+  padding: 32px 36px;
+  border-radius: 12px;
+  margin-bottom: 28px;
+  box-shadow: 0 6px 18px rgba(254, 152, 15, 0.25);
+}
+.welcome-text h1 {
+  color: #363432;
+  font-size: 28px;
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+.welcome-text p { margin: 0; font-size: 15px; color: #363432; max-width: 540px; }
+.welcome-actions .btn-outline {
+  background: rgba(54, 52, 50, 0.85);
+  border: 1px solid #363432;
+  color: #fff;
+  padding: 10px 18px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.welcome-actions .btn-outline:hover { background: #363432; }
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  margin-bottom: 32px;
+}
+@media (max-width: 992px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 480px) { .stats-grid { grid-template-columns: 1fr; } }
+
+.stat-card {
+  background: #fff;
+  border: 1px solid #f5f5f0;
+  border-radius: 10px;
+  padding: 18px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+  transition: transform 200ms, box-shadow 200ms;
+}
+.stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.08);
+}
+.stat-icon {
+  width: 52px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  color: #fff;
+  flex-shrink: 0;
+}
+/* Ícones de estatística: fundos escuros com branco (todos >= 4,5:1). */
+.stat-icon.cart  { background: #B85B00; }
+.stat-icon.fav   { background: #8a6d3b; }
+.stat-icon.money { background: #2e7d32; }
+.stat-icon.user  { background: #23566e; }
+
+.stat-body { flex: 1; display: flex; flex-direction: column; }
+.stat-value { font-size: 18px; font-weight: 700; color: #363432; }
+.stat-label { font-size: 12px; color: #767371; }
+.stat-link { font-size: 12px; color: #A05100; margin-top: 4px; }
+.stat-link:hover { color: #B85B00; }
+
+/* ---------- Pedidos ---------- */
+.orders-section { margin-bottom: 32px; }
+.orders-list { display: flex; flex-direction: column; gap: 14px; }
+.order-card {
+  background: #fff;
+  border: 1px solid #f5f5f0;
+  border-radius: 10px;
+  padding: 18px 20px;
+}
+.order-header {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed #f0f0e9;
+}
+.order-number {
+  font-weight: 700;
+  color: #A05100;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.order-date { font-size: 12px; color: #767371; }
+.order-items { list-style: none; padding: 8px 0; margin: 0; }
+.order-items li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  font-size: 13px;
+}
+.order-items img {
+  width: 36px; height: 36px;
+  object-fit: cover;
+  border-radius: 4px;
+  border: 1px solid #f0f0e9;
+}
+.oi-title { flex: 1; color: #363432; }
+.oi-qty { color: #767371; }
+.oi-price { font-weight: 600; color: #B85B00; }
+.order-footer {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid #f0f0e9;
+  font-size: 13px;
+  color: #696763;
+}
+.order-total strong { color: #B85B00; }
+.order-track {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #B85B00; /* 4,63:1 com branco */
+  font-weight: 600;
+  transition: color 150ms;
+}
+.order-track:hover { color: #A05100; }
+.orders-disclaimer {
+  margin: 14px 0 0;
+  font-size: 12px;
+  color: #767371;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.orders-disclaimer app-icon { color: #A05100; flex-shrink: 0; }
+.orders-empty {
+  background: #fff;
+  border: 1px dashed #e8e8e8;
+  border-radius: 10px;
+  padding: 26px;
+  text-align: center;
+  color: #696763;
+}
+.orders-empty a { color: #A05100; font-weight: 600; }
+
+.account-content { background: #fff; border: 1px solid #f5f5f0; border-radius: 10px; padding: 26px; }
+.section-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #363432;
+  text-transform: uppercase;
+  margin: 0 0 20px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #fe980f; /* decorativo */
+}
+
+.shortcuts {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 14px;
+  margin-bottom: 30px;
+}
+@media (max-width: 768px) { .shortcuts { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 480px) { .shortcuts { grid-template-columns: repeat(2, 1fr); } }
+
+/* Atalhos: hover com fundo #B85B00 e ícone/texto brancos (4,63:1). */
+.shortcut {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 18px 10px;
+  background: #f0f0e9;
+  border-radius: 8px;
+  color: #363432;
+  text-align: center;
+  transition: background 200ms, color 200ms, transform 200ms;
+}
+.shortcut:hover {
+  background: #B85B00;
+  color: #fff;
+  transform: translateY(-3px);
+}
+.sc-label { font-size: 13px; font-weight: 500; }
+
+.notice {
+  background: #fffaf2;
+  border-left: 4px solid #B85B00;
+  padding: 18px 22px;
+  border-radius: 6px;
+}
+.notice h3 { color: #363432; font-size: 16px; font-weight: 700; margin: 0 0 8px; }
+.notice p { color: #696763; font-size: 14px; line-height: 1.6; margin: 0; }
+.notice strong { color: #A05100; }

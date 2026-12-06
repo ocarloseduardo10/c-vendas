@@ -1,0 +1,96 @@
+<section id="cart_items">
+  <div class="container">
+    <nav class="breadcrumbs">
+      <ul>
+        <li><a routerLink="/home">Início</a></li>
+        <li class="active">Carrinho</li>
+      </ul>
+    </nav>
+
+    <h1 class="title">Carrinho de Compras</h1>
+
+    @if (items().length > 0) {
+      <div class="table-responsive cart_info">
+        <table class="cart-table">
+          <thead>
+            <tr class="cart_menu">
+              <th class="image">Item</th>
+              <th class="description">Descrição</th>
+              <th class="price">Preço</th>
+              <th class="quantity">Quantidade</th>
+              <th class="total">Total</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of items(); track item.id) {
+              <tr [attr.data-id]="item.id" [attr.data-price]="item.product.priceInCents">
+                <td class="cart_product">
+                  <a [routerLink]="['/product-details', item.id]">
+                    <img [src]="item.product.img" [alt]="item.product.title" width="60" height="60" loading="lazy" />
+                  </a>
+                </td>
+                <td class="cart_description">
+                  <h4><a [routerLink]="['/product-details', item.id]">{{ item.product.title }}</a></h4>
+                  <p>{{ item.product.description }}</p>
+                </td>
+                <td class="cart_price">
+                  <p>{{ unitPrice(item.id) }}</p>
+                </td>
+                <td class="cart_quantity">
+                  <div class="cart_quantity_button">
+                    <button type="button" class="cart_quantity_up" (click)="increment(item.id)" aria-label="Aumentar quantidade">+</button>
+                    <input
+                      class="cart_quantity_input"
+                      type="number"
+                      min="1"
+                      [max]="stockOf(item.id)"
+                      step="1"
+                      [value]="item.quantity"
+                      (input)="setQuantity(item.id, $event)"
+                      aria-label="Quantidade"
+                    />
+                    <button type="button" class="cart_quantity_down" (click)="decrement(item.id)" aria-label="Diminuir quantidade">-</button>
+                  </div>
+                </td>
+                <td class="cart_total">
+                  <p class="cart_total_price">{{ itemTotal(item.id) }}</p>
+                </td>
+                <td class="cart_delete">
+                  <button type="button" class="cart_quantity_delete" (click)="remove(item.id)" aria-label="Remover item">
+                    <app-icon name="x" [size]="14" />
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="cart-summary">
+        <div class="left-actions">
+          <button class="btn btn-outline" (click)="clear()">Esvaziar carrinho</button>
+          <a routerLink="/list-products" class="btn btn-link">Continuar comprando</a>
+        </div>
+        <div class="totals">
+          <div class="totals-row">
+            <span>Itens:</span><span>{{ count() }}</span>
+          </div>
+          <div class="totals-row grand">
+            <span>Total geral:</span><span class="grand-value">{{ total() }}</span>
+          </div>
+          <button class="btn btn-primary btn-lg" (click)="checkout()">
+            <app-icon name="shopping-cart" [size]="16" /> Ir para o caixa
+          </button>
+        </div>
+      </div>
+    } @else {
+      <div class="empty-state">
+        <app-icon name="shopping-cart" [size]="42" class="empty-icon" />
+        <h3>Seu carrinho está vazio</h3>
+        <p>Explore nosso catálogo e adicione produtos ao carrinho.</p>
+        <a routerLink="/home" class="btn btn-primary">Voltar para a home</a>
+      </div>
+    }
+  </div>
+</section>

@@ -1,0 +1,56 @@
+{
+  "name": "c-vendas",
+  "version": "1.0.0",
+  "scripts": {
+    "ng": "ng",
+    "start": "ng serve",
+    "build": "ng build",
+    "watch": "ng build --watch --configuration development",
+    "test": "ng test",
+    "lint": "eslint .",
+    "format": "prettier --write \"src/**/*.{ts,html,scss,json}\"",
+    "format:check": "prettier --check \"src/**/*.{ts,html,scss,json}\"",
+    "e2e": "playwright test",
+    "e2e:install": "playwright install --with-deps"
+  },
+  "private": true,
+  "engines": {
+    "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
+  },
+  "dependencies": {
+    "@angular/cdk": "^22.3.0",
+    "@angular/common": "^22.0.2",
+    "@angular/compiler": "^22.0.2",
+    "@angular/core": "^22.0.2",
+    "@angular/forms": "^22.0.2",
+    "@angular/platform-browser": "^22.0.2",
+    "@angular/router": "^22.0.2",
+    "@openng/optimus-ui": "^2.1.0",
+    "@openng/optimus-ui-themes": "^2.1.0",
+    "chart.js": "^4.6.2",
+    "echarts": "^6.1.0",
+    "ngx-echarts": "^22.0.0",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@angular-devkit/build-angular": "^22.0.0",
+    "@angular/build": "^22.0.0",
+    "@angular/cli": "^22.3.0",
+    "@angular/compiler-cli": "^22.0.2",
+    "@eslint/js": "^9.14.0",
+    "@playwright/test": "^1.48.0",
+    "@tailwindcss/postcss": "^4.3.5",
+    "angular-eslint": "^22.8.0",
+    "autoprefixer": "^10.7.1",
+    "eslint": "^9.14.0",
+    "eslint-config-prettier": "^9.1.0",
+    "jsdom": "^31.0.1",
+    "postcss": "^8.5.34",
+    "prettier": "^3.3.3",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.14.0",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,85 @@
+:host {
+  display: inline-block;
+  position: relative;
+}
+
+.search_box {
+  position: relative;
+  display: inline-block;
+}
+
+.search_box input {
+  width: 220px;
+  padding: 8px 14px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  background-color: rgba(255, 255, 255, 0.9);
+  color: #696763;
+  font-size: 13px;
+  transition: width 200ms, box-shadow 200ms;
+}
+.search_box input:focus,
+.search_box input:focus-visible {
+  width: 260px;
+  outline: 2px solid #B85B00;
+  outline-offset: 0;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.5);
+}
+
+.search-suggestions {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin-top: 6px;
+  background: #fff;
+  border: 1px solid #e8e8e8;
+  border-radius: 6px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+  min-width: 320px;
+  z-index: 2000;
+  padding: 6px 0;
+}
+.search-suggestions li { width: 100%; }
+/* Correção 3: a opção agora é o próprio <li role="option"> (sem <a> aninhado),
+   então o layout flex e o cursor ficam no <li>. */
+.search-suggestions li[role="option"] {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px;
+  color: #696763;
+  width: 100%;
+  cursor: pointer;
+}
+.search-suggestions li[role="option"]:hover,
+/* Opção ativa via navegação por setas (correção 3). */
+.search-suggestions li[role="option"].active {
+  background: #f0f0e9;
+  color: #A05100;
+}
+.search-suggestions .thumb {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+.search-suggestions .info { display: flex; flex-direction: column; }
+.search-suggestions .title { font-size: 13px; font-weight: 500; }
+.search-suggestions .price { font-size: 12px; color: #B85B00; font-weight: 700; }
+.search-suggestions .empty {
+  padding: 10px 14px;
+  color: #767371;
+  font-size: 13px;
+  text-align: center;
+}
+
+@media (max-width: 767px) {
+  .search_box input { width: 160px; }
+  .search_box input:focus { width: 200px; }
+  .search-suggestions {
+    min-width: 240px;
+    right: auto;
+    left: 0;
+  }
+}

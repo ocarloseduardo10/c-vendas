@@ -1,0 +1,42 @@
+name: CI
+
+# CI — roda lint, build, testes unitários e E2E (Playwright) a cada
+# push/pull request no main. Garante que regressões não cheguem à main.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.3'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+        # Sem continue-on-error: a base de lint está limpa, então falhas
+        # de qualidade agora BLOQUEIAM o pipeline (correção do item 8).
+
+      - name: Build
+        run: npm run build
+
+      - name: Unit tests
+        run: npm test -- --watch=false
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps
+
+      - name: E2E tests
+        run: npm run e2e
+

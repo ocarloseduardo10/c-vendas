@@ -1,0 +1,342 @@
+<!-- Hero -->
+<header class="hero-gradient text-white">
+  <div class="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16">
+    <nav class="mb-5 text-sm text-white/80" aria-label="Trilha de navegação">
+      <a routerLink="/home" class="transition-colors hover:text-white">Início</a>
+      <span class="mx-2" aria-hidden="true">/</span>
+      <span class="text-white">Acompanhe seu pedido</span>
+    </nav>
+    <h1 class="font-[var(--font-display)] text-3xl leading-tight sm:text-4xl">Acompanhe seu pedido</h1>
+    <p class="mt-2 max-w-2xl text-white/90">
+      Consulte o andamento da sua entrega com o código de rastreio enviado por e-mail ou com o número do pedido.
+    </p>
+  </div>
+</header>
+
+<section class="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-14">
+  <!-- Aviso de backend offline -->
+  @if (apiMode() === 'offline') {
+    <div
+      role="status"
+      class="mb-6 flex items-start gap-3 rounded-2xl border border-[var(--color-border)] bg-[var(--color-brand-soft)] p-4 text-sm text-[var(--color-ink-soft)]"
+    >
+      <span class="mt-0.5 text-brand-ink"><app-icon name="info" [size]="18" /></span>
+      <p>
+        O servidor de rastreamento está indisponível no momento. A consulta será possível novamente em instantes —
+        nenhum dado inventado é exibido enquanto isso.
+      </p>
+    </div>
+  }
+
+  <!-- Formulário de consulta -->
+  <form
+    appReveal
+    (ngSubmit)="search()"
+    class="rounded-3xl border border-[var(--color-border)] bg-white p-5 shadow-[var(--shadow-card)] sm:p-6"
+  >
+    <label for="tracking-code" class="block text-sm font-semibold text-[var(--color-ink)]">
+      Código de rastreio ou número do pedido
+    </label>
+    <div class="mt-3 flex flex-col gap-3 sm:flex-row">
+      <input
+        id="tracking-code"
+        type="text"
+        name="tracking-code"
+        autocomplete="off"
+        spellcheck="false"
+        [(ngModel)]="code"
+        (keyup.enter)="search()"
+        placeholder="Ex.: SS123456789BR ou 10258"
+        class="w-full flex-1 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-soft)] px-4 py-3 font-mono text-base tracking-wide text-[var(--color-ink)] outline-none transition placeholder:text-[var(--color-ink-muted)] focus:border-brand-ink focus:ring-2 focus:ring-brand/25"
+      />
+      <button
+        type="submit"
+        [disabled]="loading() || !code().trim()"
+        class="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-dark px-6 py-3 text-sm font-semibold text-white transition hover:bg-[var(--color-btn-bg-hover)] disabled:cursor-not-allowed disabled:opacity-60"
+      >
+        @if (loading()) {
+          <span class="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white"></span>
+          Consultando…
+        } @else {
+          <app-icon name="search" [size]="16" /> Rastrear pedido
+        }
+      </button>
+    </div>
+    <p class="mt-3 text-xs text-[var(--color-ink-muted)]">
+      O código de rastreio vem no e-mail de confirmação do envio (ex.: AB123456789BR dos Correios).
+    </p>
+  </form>
+
+  <!-- Erro -->
+  @if (error(); as msg) {
+    <div
+      role="alert"
+      class="mt-6 flex items-start gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900"
+    >
+      <span class="mt-0.5 text-amber-600"><app-icon name="alert-triangle" [size]="18" /></span>
+      <div>
+        <p class="font-medium">{{ msg }}</p>
+        <p class="mt-1 text-amber-800/80">
+          Verifique o código digitado. Se acabou de comprar, aguarde o e-mail de confirmação do envio.
+        </p>
+      </div>
+    </div>
+  }
+
+  <!-- Resultado -->
+  @if (hasResult(); as _r) {
+    @if (result(); as r) {
+      <!-- Cabeçalho do pedido -->
+      <div appReveal class="mt-8 overflow-hidden rounded-3xl border border-[var(--color-border)] bg-white shadow-[var(--shadow-card)]">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-border)] bg-[var(--color-bg-soft)] px-5 py-4 sm:px-6">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-[var(--color-ink-muted)]">Pedido</p>
+            <p class="mt-0.5 font-[var(--font-display)] text-xl font-semibold text-[var(--color-ink)]">#{{ r.orderNumber }}</p>
+          </div>
+          <span
+            class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold"
+            [class]="
+              statusTone() === 'success'
+                ? 'bg-emerald-100 text-emerald-800'
+                : statusTone() === 'warning'
+                  ? 'bg-amber-100 text-amber-800'
+                  : 'bg-brand-soft text-brand-ink'
+            "
+          >
+            @switch (statusTone()) {
+              @case ('success') { <app-icon name="check" [size]="13" /> }
+              @case ('warning') { <app-icon name="alert-triangle" [size]="13" /> }
+              @default { <app-icon name="truck" [size]="13" /> }
+            }
+            {{ r.statusLabel }}
+          </span>
+        </div>
+
+        <div class="grid gap-4 px-5 py-5 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-[var(--color-ink-muted)]">Transportadora</p>
+            <p class="mt-1 text-sm font-medium text-[var(--color-ink)]">{{ r.carrierName }}</p>
+          </div>
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-[var(--color-ink-muted)]">Código de rastreio</p>
+            <p class="mt-1 font-mono text-sm font-medium text-[var(--color-ink)]">{{ r.trackingCode }}</p>
+          </div>
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-[var(--color-ink-muted)]">Previsão de entrega</p>
+            <p class="mt-1 text-sm font-medium text-[var(--color-ink)]">
+              {{ formatDate(r.estimatedDelivery) ?? 'A definir pela transportadora' }}
+            </p>
+          </div>
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-[var(--color-ink-muted)]">Serviço</p>
+            <p class="mt-1 text-sm font-medium text-[var(--color-ink)]">{{ r.service ?? '—' }}</p>
+          </div>
+        </div>
+
+        @if (r.isDelayed && r.status !== 'delivered') {
+          <div class="flex items-start gap-3 border-t border-amber-200 bg-amber-50 px-5 py-3 text-sm text-amber-900 sm:px-6">
+            <span class="mt-0.5 text-amber-600"><app-icon name="alert-triangle" [size]="16" /></span>
+            <p>
+              <strong>Entrega atrasada.</strong> Estamos acompanhando com a transportadora e você será notificado assim que
+              houver nova movimentação.
+            </p>
+          </div>
+        }
+      </div>
+
+      <!-- Linha do tempo (5 etapas) -->
+      <div appReveal [delay]="60" class="mt-6 rounded-3xl border border-[var(--color-border)] bg-white p-5 shadow-[var(--shadow-card)] sm:p-6">
+        <h2 class="font-[var(--font-display)] text-lg font-semibold text-[var(--color-ink)]">Linha do tempo</h2>
+        <p class="mt-1 text-sm text-[var(--color-ink-soft)]">{{ r.headline }}</p>
+
+        <!-- Desktop: horizontal -->
+        <ol class="mt-8 hidden items-start sm:flex">
+          @for (step of steps(); track step.key; let i = $index) {
+            <li class="relative flex flex-1 flex-col items-center text-center">
+              <!-- Linha conectora (à esquerda, exceto 1ª etapa) -->
+              @if (i > 0) {
+                <span
+                  aria-hidden="true"
+                  class="absolute top-5 right-1/2 -z-0 h-0.5 w-full"
+                  [class]="step.done || step.current ? 'bg-brand-dark' : 'bg-[var(--color-border)]'"
+                ></span>
+              }
+              <!-- Marcador -->
+              <span
+                class="relative z-10 grid h-10 w-10 place-items-center rounded-full border-2 transition-all"
+                [class]="
+                  step.done
+                    ? 'border-brand-dark bg-brand-dark text-white'
+                    : step.current
+                      ? 'border-brand-dark bg-white text-brand-ink ring-4 ring-brand/20'
+                      : 'border-[var(--color-border)] bg-[var(--color-bg-soft)] text-[var(--color-ink-muted)]'
+                "
+              >
+                @if (step.done) {
+                  <app-icon [name]="stepIcon(step.key)" [size]="16" />
+                } @else if (step.current) {
+                  <span class="h-2.5 w-2.5 rounded-full bg-brand-ink"></span>
+                } @else {
+                  <span class="h-2 w-2 rounded-full bg-[var(--color-ink-muted)]/40"></span>
+                }
+              </span>
+              <p
+                class="mt-3 max-w-[11rem] text-sm font-medium leading-snug"
+                [class]="step.done || step.current ? 'text-[var(--color-ink)]' : 'text-[var(--color-ink-muted)]'"
+              >
+                {{ step.label }}
+              </p>
+              @if (step.current) {
+                <span class="mt-1 rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-semibold text-brand-ink">Atual</span>
+              }
+              <p class="mt-2 hidden max-w-[11rem] text-xs leading-relaxed text-[var(--color-ink-muted)] lg:block">{{ step.description }}</p>
+            </li>
+          }
+        </ol>
+
+        <!-- Mobile: vertical -->
+        <ol class="mt-8 space-y-0 sm:hidden">
+          @for (step of steps(); track step.key; let i = $index; let last = $last) {
+            <li class="relative flex gap-4 pb-6">
+              @if (!last) {
+                <span
+                  aria-hidden="true"
+                  class="absolute top-10 left-5 -z-0 h-[calc(100%-2.5rem)] w-0.5"
+                  [class]="steps()[i + 1]?.done || steps()[i + 1]?.current ? 'bg-brand-dark' : 'bg-[var(--color-border)]'"
+                ></span>
+              }
+              <span
+                class="relative z-10 grid h-10 w-10 shrink-0 place-items-center rounded-full border-2"
+                [class]="
+                  step.done
+                    ? 'border-brand-dark bg-brand-dark text-white'
+                    : step.current
+                      ? 'border-brand-dark bg-white text-brand-ink ring-4 ring-brand/20'
+                      : 'border-[var(--color-border)] bg-[var(--color-bg-soft)] text-[var(--color-ink-muted)]'
+                "
+              >
+                @if (step.done) {
+                  <app-icon [name]="stepIcon(step.key)" [size]="16" />
+                } @else if (step.current) {
+                  <span class="h-2.5 w-2.5 rounded-full bg-brand-ink"></span>
+                } @else {
+                  <span class="h-2 w-2 rounded-full bg-[var(--color-ink-muted)]/40"></span>
+                }
+              </span>
+              <div class="pt-1.5">
+                <p class="flex flex-wrap items-center gap-2 text-sm font-medium" [class]="step.done || step.current ? 'text-[var(--color-ink)]' : 'text-[var(--color-ink-muted)]'">
+                  {{ step.label }}
+                  @if (step.current) {
+                    <span class="rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-semibold text-brand-ink">Atual</span>
+                  }
+                </p>
+                <p class="mt-1 text-xs leading-relaxed text-[var(--color-ink-muted)]">{{ step.description }}</p>
+              </div>
+            </li>
+          }
+        </ol>
+      </div>
+
+      <!-- Histórico de movimentações -->
+      <div appReveal [delay]="120" class="mt-6 overflow-hidden rounded-3xl border border-[var(--color-border)] bg-white shadow-[var(--shadow-card)]">
+        <div class="flex items-center justify-between border-b border-[var(--color-border)] px-5 py-4 sm:px-6">
+          <h2 class="font-[var(--font-display)] text-lg font-semibold text-[var(--color-ink)]">Histórico de movimentações</h2>
+          <span class="text-xs text-[var(--color-ink-muted)]">{{ events().length }} evento(s)</span>
+        </div>
+
+        @if (events().length > 0) {
+          <ul class="divide-y divide-[var(--color-border)]">
+            @for (event of events(); track event.id) {
+              <li class="flex flex-col gap-1 px-5 py-4 transition hover:bg-[var(--color-bg-soft)] sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-6">
+                <div class="flex items-start gap-3">
+                  <span
+                    class="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full"
+                    [class]="
+                      event.status === 'delivered'
+                        ? 'bg-emerald-100 text-emerald-700'
+                        : event.status === 'exception' || event.status === 'failed'
+                          ? 'bg-amber-100 text-amber-700'
+                          : 'bg-brand-soft text-brand-ink'
+                    "
+                  >
+                    <app-icon [name]="event.status === 'delivered' ? 'check' : 'map-pin'" [size]="14" />
+                  </span>
+                  <div>
+                    <p class="text-sm font-medium text-[var(--color-ink)]">{{ event.description }}</p>
+                    @if (event.location) {
+                      <p class="mt-0.5 text-xs text-[var(--color-ink-muted)]">{{ event.location }}</p>
+                    }
+                  </div>
+                </div>
+                <time class="shrink-0 text-xs text-[var(--color-ink-muted)] sm:text-right" [attr.datetime]="event.occurredAt">
+                  {{ formatDateTime(event.occurredAt) ?? '—' }}
+                </time>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="px-5 py-6 text-sm text-[var(--color-ink-soft)] sm:px-6">
+            Nenhuma movimentação registrada ainda. O histórico aparece aqui conforme a transportadora atualiza o objeto.
+          </p>
+        }
+      </div>
+
+      <!-- Ações -->
+      <div class="mt-8 flex flex-wrap gap-3">
+        <button
+          type="button"
+          (click)="search()"
+          class="inline-flex items-center gap-2 rounded-full border border-[var(--color-border)] bg-white px-5 py-2.5 text-sm font-medium text-[var(--color-ink)] transition hover:border-brand-ink hover:text-brand-ink"
+        >
+          <app-icon name="clock" [size]="15" /> Atualizar
+        </button>
+        <a
+          routerLink="/contatos"
+          class="inline-flex items-center gap-2 rounded-full border border-[var(--color-border)] bg-white px-5 py-2.5 text-sm font-medium text-[var(--color-ink)] transition hover:border-brand-ink hover:text-brand-ink"
+        >
+          <app-icon name="mail" [size]="15" /> Preciso de ajuda
+        </a>
+        <button
+          type="button"
+          (click)="reset()"
+          class="inline-flex items-center gap-2 rounded-full border border-[var(--color-border)] bg-white px-5 py-2.5 text-sm font-medium text-[var(--color-ink)] transition hover:border-brand-ink hover:text-brand-ink"
+        >
+          <app-icon name="x" [size]="15" /> Nova consulta
+        </button>
+      </div>
+    }
+  }
+
+  <!-- Estado inicial (sem consulta) -->
+  @if (!searched() && !hasResult() && !loading()) {
+    <div appReveal [delay]="40" class="mt-8 grid gap-4 sm:grid-cols-3">
+      <div class="rounded-2xl border border-[var(--color-border)] bg-white p-5 text-center">
+        <span class="mx-auto grid h-11 w-11 place-items-center rounded-full bg-[var(--color-brand-soft)] text-brand-ink">
+          <app-icon name="package" [size]="20" />
+        </span>
+        <h2 class="mt-3 text-sm font-semibold text-[var(--color-ink)]">1. Encontre o código</h2>
+        <p class="mt-1 text-xs leading-relaxed text-[var(--color-ink-soft)]">
+          Ele vem no e-mail "Pedido enviado" — também dá para usar o número do pedido.
+        </p>
+      </div>
+      <div class="rounded-2xl border border-[var(--color-border)] bg-white p-5 text-center">
+        <span class="mx-auto grid h-11 w-11 place-items-center rounded-full bg-[var(--color-brand-soft)] text-brand-ink">
+          <app-icon name="search" [size]="20" />
+        </span>
+        <h2 class="mt-3 text-sm font-semibold text-[var(--color-ink)]">2. Consulte aqui</h2>
+        <p class="mt-1 text-xs leading-relaxed text-[var(--color-ink-soft)]">
+          Digite o código acima e veja a linha do tempo completa da sua entrega.
+        </p>
+      </div>
+      <div class="rounded-2xl border border-[var(--color-border)] bg-white p-5 text-center">
+        <span class="mx-auto grid h-11 w-11 place-items-center rounded-full bg-[var(--color-brand-soft)] text-brand-ink">
+          <app-icon name="house" [size]="20" />
+        </span>
+        <h2 class="mt-3 text-sm font-semibold text-[var(--color-ink)]">3. Acompanhe até a porta</h2>
+ <p class="mt-1 text-xs leading-relaxed text-[var(--color-ink-soft)]">
+          As movimentações da transportadora aparecem em tempo real no histórico.
+        </p>
+      </div>
+    </div>
+  }
+</section>

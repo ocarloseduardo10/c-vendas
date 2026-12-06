@@ -1,0 +1,9 @@
+# Arquivos que não devem ser formatados pelo Prettier.
+**/package-lock.json
+**/package.json
+dist/
+node_modules/
+.angular/
+public/images/
+*.min.js
+*.min.css

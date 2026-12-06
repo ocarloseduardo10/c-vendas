@@ -1,0 +1,75 @@
+<section id="favorites_items">
+  <div class="container">
+    <nav class="breadcrumbs">
+      <ul>
+        <li><a routerLink="/home">Início</a></li>
+        <li class="active">Favoritos</li>
+      </ul>
+    </nav>
+
+    <h1 class="title">Meus Favoritos</h1>
+
+    @if (items().length > 0) {
+      <div class="table-responsive">
+        <table class="favorites-table">
+          <thead>
+            <tr class="fav_menu">
+              <th class="image">Item</th>
+              <th class="description">Descrição</th>
+              <th class="price">Preço</th>
+              <th class="actions">Ações</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of items(); track item.id) {
+              <tr [attr.data-id]="item.id">
+                <td class="fav_product">
+                  <a [routerLink]="['/product-details', item.id]">
+                    <img [src]="item.product.img" [alt]="item.product.title" width="60" height="60" loading="lazy" />
+                  </a>
+                </td>
+                <td class="fav_description">
+                  <h4><a [routerLink]="['/product-details', item.id]">{{ item.product.title }}</a></h4>
+                  <p>{{ item.product.description }}</p>
+                </td>
+                <td class="fav_price">
+                  <p>{{ unitPrice(item.id) }}</p>
+                </td>
+                <td class="fav_actions">
+                  <button class="btn btn-default add-cart" (click)="addToCart(item.id, item.product.title)">
+                    <app-icon name="shopping-cart" [size]="14" /> Adicionar ao carrinho
+                  </button>
+                </td>
+                <td class="fav_delete">
+                  <button type="button" class="fav-delete-link" (click)="remove(item.id)" aria-label="Remover dos favoritos">
+                    <app-icon name="x" [size]="14" />
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <p class="footer-actions">
+        <button class="btn btn-primary btn-lg" (click)="addAllToCart()">
+          <app-icon name="shopping-cart" [size]="16" /> Adicionar tudo ao carrinho
+        </button>
+      </p>
+    } @else {
+      <div class="empty-state">
+        <app-icon name="star" [size]="42" class="empty-icon" />
+        <h3>Nenhum item nos favoritos</h3>
+        <p>
+          @if (isAuthenticated()) {
+            Navegue pelo catálogo e clique no botão de favoritos para salvar aqui.
+          } @else {
+            Faça login e comece a montar sua lista de favoritos.
+          }
+        </p>
+        <a routerLink="/home" class="btn btn-primary">Voltar para a home</a>
+      </div>
+    }
+  </div>
+</section>

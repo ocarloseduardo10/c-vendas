@@ -1,0 +1,10 @@
+:host {
+  display: block;
+}
+
+/* Home modernizada inteiramente com utilitários Tailwind no template
+   (hero gradiente, grid flutuante, sidebar, drawer de categorias).
+   Ajuste fino do carrossel Optimus para os cards respirarem. */
+:host ::ng-deep .cv-recommended .p-carousel-item {
+  padding-inline: 0.25rem;
+}

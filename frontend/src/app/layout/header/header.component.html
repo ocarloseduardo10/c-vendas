@@ -1,0 +1,173 @@
+<!-- ============= HEADER sticky com backdrop-blur ============= -->
+<header class="sticky top-0 z-50 border-b border-[var(--color-border)] bg-white/85 backdrop-blur-md">
+  <!-- Faixa fina: contato + sociais (só desktop) -->
+  <div class="hidden border-b border-[var(--color-border)] bg-[var(--color-cream)] md:block">
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-1.5 text-xs text-[var(--color-ink-soft)] sm:px-6">
+      <div class="flex items-center gap-4">
+        <a href="tel:+5561999990000" class="inline-flex items-center gap-1.5 hover:text-brand-ink">
+          <app-icon name="phone" [size]="13" /> (61) 99999-0000
+        </a>
+        <a href="mailto:contato@cvendas.com" class="inline-flex items-center gap-1.5 hover:text-brand-ink">
+          <app-icon name="mail" [size]="13" /> contato&#64;cvendas.com
+        </a>
+      </div>
+      <div class="flex items-center gap-3">
+        <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" aria-label="Facebook da C-Vendas (abre em nova aba)" class="hover:text-brand-ink">
+          <app-icon name="facebook" [size]="14" />
+        </a>
+        <a href="https://x.com/" target="_blank" rel="noopener noreferrer" aria-label="Twitter / X da C-Vendas (abre em nova aba)" class="hover:text-brand-ink">
+          <app-icon name="twitter" [size]="14" />
+        </a>
+        <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" aria-label="Instagram da C-Vendas (abre em nova aba)" class="hover:text-brand-ink">
+          <app-icon name="instagram" [size]="14" />
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Barra principal -->
+  <div class="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:px-6">
+    <!-- Hamburger (mobile) → drawer off-canvas -->
+    <button
+      type="button"
+      class="grid h-10 w-10 place-items-center rounded-lg text-[var(--color-ink)] transition hover:bg-[var(--color-cream)] md:hidden"
+      (click)="openDrawer()"
+      aria-label="Abrir menu de navegação"
+      aria-haspopup="dialog"
+    >
+      <app-icon name="menu" [size]="22" />
+    </button>
+
+    <!-- Logo -->
+    <a routerLink="/home" class="shrink-0">
+      <img [src]="logo" alt="C-Vendas — As Melhores Modas do Momento" width="210" height="56" fetchpriority="high" />
+    </a>
+
+    <!-- Navegação desktop -->
+    <nav class="ml-2 hidden items-center gap-1 md:flex" aria-label="Navegação principal">
+      @for (link of mainLinks; track link.path) {
+        <a
+          [routerLink]="link.path"
+          routerLinkActive="active"
+          class="rounded-lg px-3 py-2 text-sm font-medium text-[var(--color-ink-soft)] transition-colors hover:bg-[var(--color-cream)] hover:text-brand-ink [&.active]:bg-[var(--color-brand-soft)] [&.active]:text-brand-ink"
+        >{{ link.label }}</a>
+      }
+    </nav>
+
+    <!-- Busca (desktop) -->
+    <div class="ml-auto hidden max-w-xs flex-1 lg:block">
+      <app-search-box />
+    </div>
+
+    <!-- Ações de usuário + carrinho -->
+    <div class="ml-auto flex items-center gap-1 lg:ml-2">
+      @if (isAuthenticated()) {
+        <a routerLink="/account" class="hidden items-center gap-1.5 rounded-lg px-3 py-2 text-sm text-[var(--color-ink-soft)] transition hover:bg-[var(--color-cream)] hover:text-brand-ink sm:inline-flex">
+          <app-icon name="user" [size]="16" />
+          <span class="max-w-[8rem] truncate">{{ userName() }}</span>
+        </a>
+        @if (isAdmin()) {
+          <a
+            [href]="adminUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hidden items-center gap-1.5 rounded-lg bg-brand-dark px-3 py-2 text-sm font-medium text-white transition hover:bg-[var(--color-btn-bg-hover)] sm:inline-flex"
+            title="Gerenciar produtos, pedidos, cupons e envios no painel administrativo"
+          >
+            <app-icon name="package" [size]="16" /> Painel Admin
+          </a>
+        }
+        <a routerLink="/favorites" class="relative inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm text-[var(--color-ink-soft)] transition hover:bg-[var(--color-cream)] hover:text-brand-ink" aria-label="Favoritos">
+          <app-icon name="star" [size]="16" />
+          @if (favoriteCount() > 0) {
+            <span class="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-brand px-1 text-[10px] font-bold text-white">{{ favoriteCount() }}</span>
+          }
+        </a>
+        <button type="button" (click)="logout()" class="hidden items-center gap-1.5 rounded-lg px-3 py-2 text-sm text-[var(--color-ink-soft)] transition hover:bg-[var(--color-cream)] hover:text-brand-ink sm:inline-flex">
+          <app-icon name="log-out" [size]="16" /> Sair
+        </button>
+      } @else {
+        <a routerLink="/login" class="hidden items-center gap-1.5 rounded-lg px-3 py-2 text-sm text-[var(--color-ink-soft)] transition hover:bg-[var(--color-cream)] hover:text-brand-ink sm:inline-flex">
+          <app-icon name="lock" [size]="16" /> Login
+        </a>
+        <a routerLink="/login" fragment="signup" class="hidden rounded-lg bg-brand-dark px-3 py-2 text-sm font-medium text-white transition hover:bg-[var(--color-btn-bg-hover)] sm:inline-block">
+          Cadastre-se
+        </a>
+      }
+
+      <!-- Carrinho (sempre visível) -->
+      <a routerLink="/cart" class="relative inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm text-[var(--color-ink)] transition hover:bg-[var(--color-cream)] hover:text-brand-ink" aria-label="Carrinho de compras">
+        <app-icon name="shopping-cart" [size]="18" />
+        @if (cartCount() > 0) {
+          <span class="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-brand px-1 text-[10px] font-bold text-white">{{ cartCount() }}</span>
+        }
+      </a>
+    </div>
+  </div>
+</header>
+
+<!-- ============= DRAWER off-canvas (mobile) ============= -->
+<p-drawer
+  [(visible)]="drawerVisible"
+  position="left"
+  header="Menu"
+  [modal]="true"
+  [dismissible]="true"
+  [closeOnEscape]="true"
+  styleClass="!w-80 !max-w-[85vw]"
+>
+  <ng-template pTemplate="header">
+    <div class="flex items-center gap-2">
+      <img [src]="logo" alt="C-Vendas" width="170" height="46" />
+    </div>
+  </ng-template>
+
+  <div class="flex flex-col gap-1 p-2">
+    @for (link of mainLinks; track link.path) {
+      <a
+        [routerLink]="link.path"
+        routerLinkActive="active"
+        (click)="closeDrawer()"
+        class="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium text-[var(--color-ink)] transition-colors hover:bg-[var(--color-cream)] [&.active]:bg-[var(--color-brand-soft)] [&.active]:text-brand-ink"
+      >{{ link.label }}</a>
+    }
+
+    <hr class="my-2 border-[var(--color-border)]" />
+
+    @if (isAuthenticated()) {
+      <a routerLink="/account" (click)="closeDrawer()" class="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-[var(--color-ink-soft)] hover:bg-[var(--color-cream)]">
+        <app-icon name="user" [size]="16" /> {{ userName() }}
+      </a>
+      @if (isAdmin()) {
+        <a
+          [href]="adminUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="flex items-center gap-2 rounded-lg bg-brand-dark px-3 py-2.5 text-sm font-medium text-white hover:bg-[var(--color-btn-bg-hover)]"
+        >
+          <app-icon name="package" [size]="16" /> Painel Admin
+        </a>
+      }
+      <a routerLink="/favorites" (click)="closeDrawer()" class="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-[var(--color-ink-soft)] hover:bg-[var(--color-cream)]">
+        <app-icon name="star" [size]="16" /> Favoritos ({{ favoriteCount() }})
+      </a>
+      <button type="button" (click)="logout()" class="flex items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm text-[var(--color-ink-soft)] hover:bg-[var(--color-cream)]">
+        <app-icon name="log-out" [size]="16" /> Sair
+      </button>
+    } @else {
+      <a routerLink="/login" (click)="closeDrawer()" class="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-[var(--color-ink-soft)] hover:bg-[var(--color-cream)]">
+        <app-icon name="lock" [size]="16" /> Login
+      </a>
+      <a routerLink="/login" fragment="signup" (click)="closeDrawer()" class="mt-1 rounded-lg bg-brand-dark px-3 py-2.5 text-center text-sm font-medium text-white">
+        Cadastre-se
+      </a>
+    }
+
+    <hr class="my-2 border-[var(--color-border)]" />
+
+    <div class="px-3 py-1 text-xs text-[var(--color-ink-muted)]">
+      <a href="tel:+5561999990000" class="block py-1 hover:text-brand-ink">(61) 99999-0000</a>
+      <a href="mailto:contato@cvendas.com" class="block py-1 hover:text-brand-ink">contato&#64;cvendas.com</a>
+    </div>
+  </div>
+</p-drawer>
