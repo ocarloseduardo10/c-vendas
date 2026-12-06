@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 📖 Documentação do projeto
+    url: https://github.com/ocarloseduardo10/c-vendas#readme
+    about: README com instalação, configuração e arquitetura.
+  - name: 🔒 Reporte de vulnerabilidade
+    url: https://github.com/ocarloseduardo10/c-vendas/security/advisories/new
+    about: Vulnerabilidades de segurança NÃO devem ser reportadas em issues públicos.

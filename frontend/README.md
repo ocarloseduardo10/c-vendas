@@ -218,3 +218,9 @@ backend Laravel, via Sanctum).
 - E-mail da conta demo: `demo@cvendas.local`
 - Para alterar a conta padrão, edite `SEED_USERS` em `src/app/core/data/seed.data.ts`
   (nunca adicione senhas ou credenciais reais nesse arquivo).
+
+## Licença
+
+A loja C-Vendas é licenciada sob a [Licença MIT](../LICENSE). As dependências
+(Angular, Tailwind CSS, Chart.js, ECharts etc.) mantêm suas próprias
+licenças — veja `package-lock.json` para a lista completa.

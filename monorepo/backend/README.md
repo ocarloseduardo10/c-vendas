@@ -44,3 +44,9 @@ demonstração é criado.
 ```bash
 composer test        # Pest — suítes Unit e Feature
 ```
+
+## Licença
+
+O backend C-Vendas é licenciado sob a [Licença MIT](../../LICENSE). As
+dependências (Laravel, Filament, Sanctum, spatie/laravel-permission etc.)
+mantêm suas próprias licenças — veja `composer.lock` para a lista completa.

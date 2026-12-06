@@ -4,7 +4,7 @@
     "type": "project",
     "description": "API REST (Sanctum) e painel administrativo Filament 5 do e-commerce C-Vendas.",
     "keywords": ["laravel", "filament", "ecommerce", "api"],
-    "license": "proprietary",
+    "license": "MIT",
     "require": {
         "php": "^8.3",
         "awcodes/filament-curator": "^5.0",

@@ -1,5 +1,8 @@
 # C-Vendas — Plataforma E-commerce Completa
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![CI](https://github.com/ocarloseduardo10/c-vendas/actions/workflows/ci.yml/badge.svg)](https://github.com/ocarloseduardo10/c-vendas/actions/workflows/ci.yml)
+
 **Loja Angular 22 + Painel Administrativo Filament 5 + Backend Laravel 13 (API REST)**
 
 Sistema único com banco centralizado: produtos, pedidos, blog, logística e
@@ -272,9 +275,9 @@ Copie `.env.example` → `.env` (nunca versione o `.env`). Principais variáveis
 
 ## 11. Licenças e atribuições
 
-- **Este projeto ainda não define uma licença de código.** Enquanto isso,
-  todos os direitos reservados ao autor do projeto — escolha uma licença
-  (ex.: MIT, Apache-2.0) antes de redistribuir.
+- **Este projeto é licenciado sob a [Licença MIT](LICENSE)** — você pode usar,
+  copiar, modificar e redistribuir, mantendo o aviso de copyright e a nota de
+  licença. Veja o arquivo `LICENSE` para o texto completo.
 - Dependências mantêm suas próprias licenças: Laravel (MIT), Filament (MIT),
   Angular (MIT), spatie/laravel-permission (MIT), Tailwind CSS (MIT),
   Chart.js (MIT), ECharts (Apache-2.0/BSD), entre outras — veja
@@ -283,3 +286,19 @@ Copie `.env.example` → `.env` (nunca versione o `.env`). Principais variáveis
   blog e páginas institucionais) são recursos de demonstração: substitua por
   imagens com licença adequada (ex.: Unsplash/Pixabay) antes de uso comercial
   e mantenha os créditos exigidos pela licença de cada imagem.
+
+---
+
+## 12. Contribuindo
+
+Contribuições são bem-vindas! Consulte o [CONTRIBUTING.md](CONTRIBUTING.md)
+para montar o ambiente, rodar os testes (lint, Vitest, Playwright, Pest) e
+enviar pull requests seguindo o padrão do projeto.
+
+- **Bugs e funcionalidades** — abra uma issue usando os templates do
+  repositório.
+- **Vulnerabilidades de segurança** — NÃO use issues públicos; siga o
+  [SECURITY.md](SECURITY.md) (divulgação responsável via GitHub Security
+  Advisories).
+- **Licença da contribuição** — ao contribuir, você concorda que sua
+  contribuição será licenciada sob a mesma Licença MIT do projeto.
