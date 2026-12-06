@@ -15,6 +15,10 @@ test.describe('C-Vendas — smoke', () => {
   });
 
   test('busca por "gucci" leva à listagem filtrada', async ({ page }) => {
+    // A busca do header só é visível em viewports lg+ (desktop): garante o
+    // tamanho antes de interagir — o teste roda nos dois projects (chromium
+    // e mobile-chrome) com viewport desktop.
+    await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/');
     await page.getByRole('combobox', { name: /buscar produtos/i }).fill('gucci');
     await page.keyboard.press('Enter');
